@@ -1,0 +1,30 @@
+Data license notice
+===================
+
+The code in this repository is MIT licensed (see LICENSE). The files listed below are not covered by the MIT
+license. They are derived from BIRD Mini-Dev and are shared under the Creative Commons
+Attribution-ShareAlike 4.0 International license (CC BY-SA 4.0):
+
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+Files:
+
+  results/predictions/*.json     SQL queries written by language models for the BIRD Mini-Dev questions
+  results/repeat_check_sql.json  SQL queries from the same-configuration rerun of the fixed prompt
+
+Source:
+
+  BIRD Mini-Dev, 2026 update, by the BIRD team
+  https://huggingface.co/datasets/birdsql/bird_mini_dev
+  https://github.com/bird-bench/mini_dev
+  License of the source: CC BY-SA 4.0
+
+  Li et al., "Can LLM Already Serve as a Database Interface? A Big Bench for Large-Scale Database Grounded
+  Text-to-SQLs", NeurIPS 2023.
+
+Changes:
+
+  These files are not copies of the dataset. They contain new SQL queries that models produced from the
+  dataset's questions, evidence and database schemas (through the official fixed prompt and through the
+  pipeline in birdsql/), keyed by question id. They include no questions, evidence, reference SQL or databases.
+  Any reuse of these files must keep this attribution and share under the same license.

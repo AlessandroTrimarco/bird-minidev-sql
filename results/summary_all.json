@@ -443,6 +443,39 @@
       ],
       "questions_changed": 50
      }
+    },
+    "without_cascade_vote_minus_A": {
+     "n": 500,
+     "ex_a": 61.6,
+     "ex_b": 72.0,
+     "ex_points": 10.4,
+     "ci95": [
+      5.8,
+      15.0
+     ]
+    },
+    "cascade_share_of_gain": 0.435,
+    "final_minus_A_by_pilot_split": {
+     "non_pilot": {
+      "n": 450,
+      "ex_a": 61.11,
+      "ex_b": 80.0,
+      "ex_points": 18.89,
+      "ci95": [
+       14.9,
+       22.9
+      ]
+     },
+     "pilot": {
+      "n": 50,
+      "ex_a": 66.0,
+      "ex_b": 80.0,
+      "ex_points": 14.0,
+      "ci95": [
+       6.0,
+       24.0
+      ]
+     }
     }
    },
    "seconds_per_question": {
@@ -670,6 +703,39 @@
        8.0
       ],
       "questions_changed": 38
+     }
+    },
+    "without_cascade_vote_minus_A": {
+     "n": 500,
+     "ex_a": 83.4,
+     "ex_b": 84.8,
+     "ex_points": 1.4,
+     "ci95": [
+      -2.2,
+      5.0
+     ]
+    },
+    "cascade_share_of_gain": 0.8,
+    "final_minus_A_by_pilot_split": {
+     "non_pilot": {
+      "n": 450,
+      "ex_a": 84.0,
+      "ex_b": 90.44,
+      "ex_points": 6.44,
+      "ci95": [
+       3.8,
+       9.1
+      ]
+     },
+     "pilot": {
+      "n": 50,
+      "ex_a": 78.0,
+      "ex_b": 90.0,
+      "ex_points": 12.0,
+      "ci95": [
+       4.0,
+       22.0
+      ]
      }
     }
    },

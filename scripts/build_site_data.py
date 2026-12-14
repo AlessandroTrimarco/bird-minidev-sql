@@ -35,6 +35,7 @@ def main() -> None:
               "only_sonnet_fixed_prompt": sum(1 for q in h_final if s_fixed[q] and not h_final[q])}
     data = {
         "sources": ["results/summary_all.json", "results/seconds_per_question.json", "results/repeat_check.json", "results/replay_check.json",
+                    "results/timeouts_during_run.json",
                     "results/gold_check.json", "results/scorer_check.json", "results/sonnet_effort_check.json",
                     "results/predictions/"],
         "rows": summ["rows"],
@@ -59,12 +60,13 @@ def main() -> None:
         data["repeat"] = {b: {k: v for k, v in r.items() if k != "per_question"} for b, r in rep["runs"].items()}
         data["repeat_pooled"] = rep["pooled"]
     if replay:
-        full = [abs(v) for r in replay["runs"].values() for v in r["ex_change_points_by_stage"].values()]
-        resc = [abs(v) for r in (replay.get("rescore") or {}).values() for v in r["ex_change_points_by_stage"].values()]
+        full = [v for r in replay["runs"].values() for v in r["ex_change_points_by_stage"].values()]
+        resc = [v for r in (replay.get("rescore") or {}).values() for v in r["ex_change_points_by_stage"].values()]
         data["replay"] = {"total": replay["total_with_a_different_path"], "of": replay["total_questions"],
                           "by_run": {b: r["n_questions_with_a_different_path"] for b, r in replay["runs"].items()},
-                          "full_replay_max_ex_change": max(full),
-                          "rescored_max_ex_change": max(resc) if resc else None}
+                          # the change with the largest size, sign kept (negative = the replay scored lower)
+                          "full_replay_max_ex_change": max(full, key=abs),
+                          "rescored_max_ex_change": max(resc, key=abs) if resc else None}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, indent=1), encoding="utf-8", newline="\n")
     print("wrote", OUT.relative_to(paths.ROOT))

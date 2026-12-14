@@ -64,10 +64,16 @@ def main() -> None:
         if f.exists():
             ts += [datetime.fromisoformat(json.loads(l)["t"]) for l in f.read_text(encoding="utf-8").splitlines()]
     ts.sort()
+    # The same-configuration rerun (scripts/repeat_check.py --generate) wrote no ledger; its calls are counted from
+    # results/repeat_check_sql.json and are not part of the active wall time.
+    rep = paths.RESULTS / "repeat_check_sql.json"
+    n_rep = len(json.loads(rep.read_text(encoding="utf-8"))) if rep.exists() else 0
     out["study"] = {"claude_processes": len(ts),
-                    "active_wall_hours": round(sum(min((b - a).total_seconds(), 300) for a, b in zip(ts, ts[1:])) / 3600, 1)}
+                    "active_wall_hours": round(sum(min((b - a).total_seconds(), 300) for a, b in zip(ts, ts[1:])) / 3600, 1),
+                    "repeat_check_calls": n_rep,
+                    "claude_processes_including_repeat_check": len(ts) + n_rep}
     print("study", out["study"])
-    (paths.RESULTS / "seconds_per_question.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (paths.RESULTS / "seconds_per_question.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

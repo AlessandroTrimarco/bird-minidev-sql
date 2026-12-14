@@ -93,24 +93,52 @@ def evaluate() -> None:
         r = out["runs"][base]
         print(base, "n", r["n"], "saved", r["saved_correct"], "rerun", r["rerun_correct"],
               "verdicts changed", r["verdicts_changed"], "identical SQL text", r["identical_sql_text"])
+    pool(out)
+    OUT.write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
+
+
+def pool(out: dict) -> None:
+    """Pooled flip share, the run-noise SD it implies (with a 95% range), and the direction of the flips."""
+    from math import comb, sqrt
+
+    for r in out["runs"].values():
+        pq = r["per_question"].values()
+        r["wrong_to_right"] = sum(1 for v in pq if v["rerun_correct"] and not v["saved_correct"])
+        r["right_to_wrong"] = sum(1 for v in pq if v["saved_correct"] and not v["rerun_correct"])
+        k, n = max(r["wrong_to_right"], r["right_to_wrong"]), r["wrong_to_right"] + r["right_to_wrong"]
+        # two-sided exact sign test: are the flips lopsided toward one run?
+        r["sign_test_p_two_sided"] = round(min(1.0, 2 * sum(comb(n, j) for j in range(k, n + 1)) / 2 ** n), 3) if n else None
     changed = sum(r["verdicts_changed"] for r in out["runs"].values())
     total = sum(r["n"] for r in out["runs"].values())
     share = changed / total
     # If question i is solved with probability pi_i in a run, two independent runs disagree on it with probability
     # 2*pi_i*(1-pi_i), and one run's verdict has variance pi_i*(1-pi_i). So a flip share p between two runs means a
     # per-question variance of p/2, and the SD of a 500-question EX from run noise alone is 100*sqrt(p/2/500).
+    sd = lambda p: round(100 * (p / 2 / 500) ** 0.5, 2)  # noqa: E731
+    z = 1.96  # Wilson 95% interval for the flip share
+    c = (share + z * z / (2 * total)) / (1 + z * z / total)
+    h = z * sqrt(share * (1 - share) / total + z * z / (4 * total * total)) / (1 + z * z / total)
     out["pooled"] = {"n": total, "verdicts_changed": changed, "share": round(share, 3),
-                     "run_noise_sd_points_500q": round(100 * (share / 2 / 500) ** 0.5, 2),
+                     "share_ci95_wilson": [round(c - h, 3), round(c + h, 3)],
+                     "run_noise_sd_points_500q": sd(share),
+                     "run_noise_sd_points_500q_range": [sd(c - h), sd(c + h)],
                      "note": "run_noise_sd = 100*sqrt(p/2/500): SD of a 500-question EX from sampling noise alone, "
-                             "if a share p of verdicts flips between two runs"}
+                             "if a share p of verdicts flips between two runs. The range uses the Wilson 95% interval "
+                             "of p. The Sonnet half is the first 40 ids of the effort-check sample (ids 1 to 245, from 7 of "
+                             "the 11 databases), not a random sample of the 500."}
     print("pooled", out["pooled"])
-    OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--generate", action="store_true")
+    ap.add_argument("--pooled", action="store_true", help="only recompute the pooled statistics of the stored results")
     a = ap.parse_args()
+    if a.pooled:
+        out = json.loads(OUT.read_text(encoding="utf-8"))
+        pool(out)
+        OUT.write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
+        raise SystemExit
     if a.generate:
         generate()
     evaluate()

@@ -56,4 +56,10 @@ footer { color:var(--ink2); font-size:13px; margin-top:56px; border-top:1px soli
   .kpi b { font-size:28px; }
   #versus { min-width:440px; }
   .hint { display:block; }
+  #stages { min-width:620px; }
+  #stages td:first-child { min-width:150px; }
+  td.exc { min-width:0; }
+  td.exc .bar { display:none; }
 }
+/* dark mode: dark digits on the light-blue step badges (white on #5aa2f0 is only 2.7:1) */
+@media (prefers-color-scheme: dark) { .flow li::before { color:#111; } }

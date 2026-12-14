@@ -40,6 +40,8 @@
  },
  "study": {
   "claude_processes": 2577,
-  "active_wall_hours": 4.8
+  "active_wall_hours": 4.8,
+  "repeat_check_calls": 80,
+  "claude_processes_including_repeat_check": 2657
  }
 }

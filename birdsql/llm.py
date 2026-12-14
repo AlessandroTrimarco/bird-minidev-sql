@@ -2,7 +2,7 @@
 
 Every call is appended to a JSONL ledger (model, seconds, tokens, ok) so each run reports its own
 call count and wall time. A cross-process slot lock caps concurrent `claude -p` processes (default 2),
-because the subscription is shared with other work.
+to stay within subscription rate limits.
 """
 from __future__ import annotations
 

@@ -185,7 +185,10 @@
      "saved_correct": false,
      "rerun_correct": true
     }
-   }
+   },
+   "wrong_to_right": 6,
+   "right_to_wrong": 2,
+   "sign_test_p_two_sided": 0.289
   },
   "haiku": {
    "n": 40,
@@ -365,14 +368,25 @@
      "saved_correct": true,
      "rerun_correct": true
     }
-   }
+   },
+   "wrong_to_right": 3,
+   "right_to_wrong": 3,
+   "sign_test_p_two_sided": 1.0
   }
  },
  "pooled": {
   "n": 80,
   "verdicts_changed": 14,
   "share": 0.175,
+  "share_ci95_wilson": [
+   0.107,
+   0.273
+  ],
   "run_noise_sd_points_500q": 1.32,
-  "note": "run_noise_sd = 100*sqrt(p/2/500): SD of a 500-question EX from sampling noise alone, if a share p of verdicts flips between two runs"
+  "run_noise_sd_points_500q_range": [
+   1.04,
+   1.65
+  ],
+  "note": "run_noise_sd = 100*sqrt(p/2/500): SD of a 500-question EX from sampling noise alone, if a share p of verdicts flips between two runs. The range uses the Wilson 95% interval of p. The Sonnet half is the first 40 ids of the effort-check sample (ids 1 to 245, from 7 of the 11 databases), not a random sample of the 500."
  }
 }

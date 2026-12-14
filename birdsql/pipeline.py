@@ -142,11 +142,11 @@ def solve(run: str, base: str, qid: int, stages: tuple[str, ...] = ("A", "B", "r
 
 
 def load_ok() -> bool:
-    """Optional machine-load gate: BIRDSQL_LOAD_FILE points to a JSON with {"alto": bool}."""
+    """Optional machine-load gate: BIRDSQL_LOAD_FILE points to a JSON with {"high": bool}; True pauses the runner."""
     f = os.environ.get("BIRDSQL_LOAD_FILE")
     if not f or not os.path.exists(f):
         return True
     try:
-        return not json.loads(open(f, encoding="utf-8-sig").read()).get("alto", False)
+        return not json.loads(open(f, encoding="utf-8-sig").read()).get("high", False)
     except (OSError, ValueError):
         return True

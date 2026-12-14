@@ -62,6 +62,20 @@ def step_gains(correct: dict, ids: list[int], reps: int = 10_000, seed: int = 0)
     return out
 
 
+def paired_gain(correct: dict, ids: list[int], a: str, b: str, reps: int = 10_000, seed: int = 0) -> dict:
+    """Stage b minus stage a on a subset of questions, with a paired percentile bootstrap (EX points)."""
+    import random
+
+    rng = random.Random(seed)
+    n = len(ids)
+    v = sorted(100 * sum(correct[b][i] - correct[a][i] for i in (ids[rng.randrange(n)] for _ in range(n))) / n
+               for _ in range(reps))
+    return {"n": n, "ex_a": round(100 * sum(correct[a][i] for i in ids) / n, 2),
+            "ex_b": round(100 * sum(correct[b][i] for i in ids) / n, 2),
+            "ex_points": round(100 * sum(correct[b][i] - correct[a][i] for i in ids) / n, 2),
+            "ci95": [round(v[int(0.025 * reps)], 1), round(v[int(0.975 * reps) - 1], 1)]}
+
+
 def main() -> None:
     from report import bootstrap
 
@@ -93,6 +107,14 @@ def main() -> None:
         ci = bootstrap(correct, ids)
         gains[run] = {"ex_points": round(100 * sum(correct["final"][i] - correct["A"][i] for i in ids) / len(ids), 2),
                       "ci95": ci.get("gain_final_minus_A"), "steps": step_gains(correct, ids)}
+        # How much of the gain comes before the cascade (no larger model involved), and whether the gain holds
+        # outside the 50 pilot questions the pipeline was designed on.
+        g = gains[run]
+        g["without_cascade_vote_minus_A"] = paired_gain(correct, ids, "A", "vote")
+        g["cascade_share_of_gain"] = round(g["steps"]["vote->final"]["ex_points"] / g["ex_points"], 3) if g["ex_points"] else None
+        g["final_minus_A_by_pilot_split"] = {
+            "non_pilot": paired_gain(correct, [i for i in ids if i not in pilot], "A", "final"),
+            "pilot": paired_gain(correct, [i for i in ids if i in pilot], "A", "final")}
         for st in rep["ablation"]:
             s = st["stage"]
             v = correct[s]
@@ -142,7 +164,7 @@ def main() -> None:
                             "gain_final_minus_fixed_prompt": gains[r],
                             "seconds_per_question": secs.get(r)}
                         for r, rep in reps.items()}}
-    (paths.RESULTS / f"summary_{a.ids}.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    (paths.RESULTS / f"summary_{a.ids}.json").write_text(json.dumps(summary, indent=1), encoding="utf-8", newline="\n")
     if a.ids == "all":
         readme = paths.ROOT / "README.md"
         text = readme.read_text(encoding="utf-8")

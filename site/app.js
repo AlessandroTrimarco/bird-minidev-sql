@@ -17,6 +17,8 @@ function derive(D) {
     haiku_vs_sonnet: D.row.sonnet_A.ex - D.row.haiku_final.ex,
     sonnet_gap: pub("Sonnet") - D.row.sonnet_A.ex,
     flip_pct: D.repeat_pooled ? 100 * D.repeat_pooled.share : undefined,
+    haiku_cascade_pct: 100 * D.gain.haiku.steps["vote->final"].ex_points / D.gain.haiku.ex_points,
+    sonnet_cascade_pct: 100 * D.gain.sonnet.steps["vote->final"].ex_points / D.gain.sonnet.ex_points,
   };
 }
 

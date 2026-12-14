@@ -1,0 +1,89 @@
+{
+ "what": "queries stopped by the 30 s execution limit while the pipeline ran (run records, no re-execution)",
+ "limit_seconds": 30,
+ "runs": {
+  "haiku": {
+   "A": {
+    "n": 4,
+    "ids": [
+     127,
+     152,
+     174,
+     207
+    ],
+    "official_verdict_correct": 0
+   },
+   "B": {
+    "n": 9,
+    "ids": [
+     93,
+     94,
+     95,
+     110,
+     127,
+     144,
+     152,
+     185,
+     207
+    ],
+    "official_verdict_correct": 1
+   },
+   "A_final": {
+    "n": 1,
+    "ids": [
+     95
+    ]
+   },
+   "B_final": {
+    "n": 0,
+    "ids": [],
+    "official_verdict_correct": 0
+   }
+  },
+  "sonnet": {
+   "A": {
+    "n": 11,
+    "ids": [
+     58,
+     94,
+     110,
+     127,
+     144,
+     152,
+     174,
+     175,
+     188,
+     211,
+     219
+    ],
+    "official_verdict_correct": 1
+   },
+   "B": {
+    "n": 11,
+    "ids": [
+     51,
+     58,
+     94,
+     127,
+     152,
+     171,
+     188,
+     193,
+     207,
+     213,
+     219
+    ],
+    "official_verdict_correct": 0
+   },
+   "A_final": {
+    "n": 0,
+    "ids": []
+   },
+   "B_final": {
+    "n": 0,
+    "ids": [],
+    "official_verdict_correct": 0
+   }
+  }
+ }
+}
