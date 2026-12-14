@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIRD Mini-Dev text-to-SQL · how far verification takes a small model</title>
+<meta name="description" content="Text-to-SQL on BIRD Mini-Dev (2026 update, SQLite), scored with the official BIRD code: schema linking, execution check, repair, a second candidate and a cascade to a larger model.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%23257de0%22/%3E%3C/svg%3E">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Text-to-SQL · BIRD Mini-Dev, 2026 update · SQLite · official scorer</p>
+    <h1>Haiku 5.5 goes from <span data-v="row.haiku_A.ex" data-d="1">…</span> to <span data-v="row.haiku_final.ex" data-d="1">…</span> EX with verification around it</h1>
+    <p class="lede">500 questions over 11 real databases. The pipeline links the schema without an LLM, runs every query,
+      repairs it once, writes a second candidate and sends only the disagreements to a larger model. Every gain is
+      measured against our own reproduction of the official fixed prompt, with the official BIRD evaluation code.</p>
+    <div class="kpis">
+      <div class="kpi"><b><span data-v="row.haiku_final.ex" data-d="1">…</span></b>
+        <span>Haiku 5.5 pipeline, against <span data-v="row.haiku_A.ex" data-d="1"></span> with the fixed prompt:
+        +<span data-v="gain.haiku.ex_points" data-d="1"></span> points (95% CI <span data-v="gain.haiku.ci95.0" data-d="1"></span> to <span data-v="gain.haiku.ci95.1" data-d="1"></span>)</span></div>
+      <div class="kpi"><b><span data-v="row.sonnet_final.ex" data-d="1">…</span></b>
+        <span>Sonnet 5.5 pipeline, against <span data-v="row.sonnet_A.ex" data-d="1"></span> with the fixed prompt:
+        +<span data-v="gain.sonnet.ex_points" data-d="1"></span> points (95% CI <span data-v="gain.sonnet.ci95.0" data-d="1"></span> to <span data-v="gain.sonnet.ci95.1" data-d="1"></span>)</span></div>
+      <div class="kpi"><b><span data-v="calc.opus_published" data-d="1">…</span></b>
+        <span>Claude Opus 5.5 with the fixed prompt, published by the BIRD team in their own harness. Not rerun here.</span></div>
+      <div class="kpi"><b>$<span data-v="row.haiku_final.list_usd_per_question" data-d="3">…</span></b>
+        <span>list price per question of the Haiku pipeline, against $<span data-v="row.sonnet_A.list_usd_per_question" data-d="3"></span> for one Sonnet fixed-prompt call</span></div>
+    </div>
+    <p class="links"><a href="https://github.com/AlessandroTrimarco/bird-minidev-sql">Code and raw results on GitHub</a>
+      · <a href="https://huggingface.co/datasets/birdsql/bird_mini_dev">Dataset card</a>
+      · <a href="https://github.com/bird-bench/mini_dev">BIRD Mini-Dev repository</a></p>
+  </header>
+
+  <section>
+    <h2>Results by stage</h2>
+    <p class="note">Each row adds one stage to the row above it. EX is strict execution accuracy over all 500 questions:
+      the predicted query returns the same set of rows as the reference query. Verdicts come from the official
+      <code>execute_model()</code>, run one query at a time; the interval is a percentile bootstrap over questions.</p>
+    <p class="hint">Swipe the table sideways to see every column.</p>
+    <div class="scroll"><table id="stages"></table></div>
+    <p class="note small">Official CLI = the aggregate of the unmodified <code>evaluation_ex.py</code> command line with 4 worker
+      processes, as a cross-check. Model seconds = <code>claude -p</code> process time of the calls the stage needs, averaged over the
+      <span data-v="seconds_coverage.haiku"></span> (Haiku) and <span data-v="seconds_coverage.sonnet"></span> (Sonnet) questions whose
+      calls all have a clean timing; SQL execution is not included. List price is what Claude Code reports per call; the runs were paid by a subscription.</p>
+  </section>
+
+  <section>
+    <h2>Fixed prompt against the full pipeline</h2>
+    <div class="grid2">
+      <div class="card"><div class="scroll"><table id="versus"></table></div></div>
+      <div class="card"><p class="cap">Published fixed-prompt baselines, same 500 questions</p><div class="scroll"><table id="published"></table></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What the numbers say</h2>
+    <ul class="points">
+      <li><b>Haiku: +<span data-v="gain.haiku.ex_points" data-d="1"></span> points, and almost half of it needs a bigger model.</b>
+        Schema linking adds <span data-v="gain.haiku.steps.A->B.ex_points" data-d="1"></span> (paired CI <span data-v="gain.haiku.steps.A->B.ci95.0" data-d="1"></span> to <span data-v="gain.haiku.steps.A->B.ci95.1" data-d="1"></span>).
+        The repair round adds <span data-v="gain.haiku.steps.B->B_final.ex_points" data-d="1"></span>: it touches only answers that failed or returned no rows, and all <span data-v="gain.haiku.steps.B->B_final.questions_changed"></span> questions it changed went from wrong to right.
+        The vote alone makes no measurable change (+<span data-v="gain.haiku.steps.B_final->vote.ex_points" data-d="1"></span>, <span data-v="gain.haiku.steps.B_final->vote.questions_changed"></span> questions).
+        The cascade adds <span data-v="gain.haiku.steps.vote->final.ex_points" data-d="1"></span>, with Sonnet arbitrating <span data-v="vote.haiku.escalated_share.sonnet" data-d="0"></span>% of the questions and Opus <span data-v="vote.haiku.escalated_share.opus" data-d="0"></span>%.
+        At about the price of one Sonnet fixed-prompt call, it stays <span data-v="calc.haiku_vs_sonnet" data-d="1"></span> points below it
+        (<span data-v="haiku_pipeline_vs_sonnet_fixed_prompt.only_haiku_pipeline"></span> questions only the pipeline solves, <span data-v="haiku_pipeline_vs_sonnet_fixed_prompt.only_sonnet_fixed_prompt"></span> only Sonnet solves).</li>
+      <li><b>Sonnet: the pipeline reaches <span data-v="row.sonnet_final.ex" data-d="1"></span>, level with the published Opus number (<span data-v="calc.opus_published" data-d="1"></span>).</b>
+        That comparison mixes harnesses: the Opus number is the BIRD team's run, in our harness Sonnet's fixed prompt scores <span data-v="calc.sonnet_gap" data-d="1"></span> below its own published number, and we did not run Opus on the fixed prompt.
+        Schema linking makes no measurable change for Sonnet (<span data-v="gain.sonnet.steps.A->B.ex_points" data-d="1"></span>, CI <span data-v="gain.sonnet.steps.A->B.ci95.0" data-d="1"></span> to <span data-v="gain.sonnet.steps.A->B.ci95.1" data-d="1"></span>), the repair adds <span data-v="gain.sonnet.steps.B->B_final.ex_points" data-d="1"></span>, and Opus on the <span data-v="vote.sonnet.escalated_share.opus" data-d="0"></span>% of disagreements adds <span data-v="gain.sonnet.steps.vote->final.ex_points" data-d="1"></span>.</li>
+      <li><b>For Sonnet the vote changes no answer.</b> The vote and repair-stage predictions are byte-identical, so the second candidate only decides which questions go to Opus.
+        The official CLI with 4 workers still scores that identical file <span data-v="row.sonnet_B_final.official_cli_ex_4_workers" data-d="1"></span> and <span data-v="row.sonnet_vote.official_cli_ex_4_workers" data-d="1"></span>: its aggregate depends on machine load, which is why the headline uses per-question verdicts.</li>
+      <li><b>Run-to-run noise is about <span data-v="repeat_pooled.run_noise_sd_points_500q" data-d="1"></span> points.</b>
+        The fixed prompt sent again with the same configuration: Sonnet <span data-v="repeat.sonnet.saved_correct"></span>/40 saved against <span data-v="repeat.sonnet.rerun_correct"></span>/40 new, with <span data-v="repeat.sonnet.verdicts_changed"></span> of 40 verdicts changed;
+        Haiku <span data-v="repeat.haiku.saved_correct"></span>/40 in both runs, with <span data-v="repeat.haiku.verdicts_changed"></span> of 40 verdicts different.
+        With <span data-v="calc.flip_pct" data-d="1"></span>% of verdicts changing, one 500-question run carries a standard deviation of about <span data-v="repeat_pooled.run_noise_sd_points_500q" data-d="1"></span> points from sampling alone. The bootstrap intervals above do not include it.</li>
+      <li><b>Agreement is a weak correctness signal for a small model.</b> Haiku's two candidates agree on <span data-v="vote.haiku.agree_share" data-d="0"></span>% of the questions, but only <span data-v="vote.haiku.ex_when_agree" data-d="1"></span>% of those agreed answers are right.
+        For Sonnet they agree on <span data-v="vote.sonnet.agree_share" data-d="0"></span>% and <span data-v="vote.sonnet.ex_when_agree" data-d="1"></span>% of those are right.</li>
+      <li><b>No sign of overfitting to the 50-question pilot.</b> On the 450 other questions, every stage is within <span data-v="pilot_max_gap" data-d="1"></span> points of its score on all 500.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Method</h2>
+    <ol class="flow">
+      <li><b>Candidate A is the official fixed prompt</b>, sent byte for byte with an empty system prompt, so the baseline and the first candidate are the same call.</li>
+      <li><b>Schema linking without an LLM.</b> Every column is profiled once (NULL share, distinct values, frequent values, range). BM25 ranks columns for each question, and phrases of the question are matched against stored values, so the model learns that a watermark is stored as <code>'abzan'</code>, not <code>'Abzan'</code>. The same model writes candidate B from this enriched schema.</li>
+      <li><b>Execution check.</b> Both candidates run read-only with a 30 s limit. A candidate that errors, returns no rows or returns only NULLs gets one repair call with the error.</li>
+      <li><b>Vote by result.</b> If A and B return the same set of rows, that answer is accepted with no further calls.</li>
+      <li><b>Cascade.</b> Disagreements go to the next model up, which sees both queries and their first rows. Haiku escalates to Sonnet, and to Opus only when Sonnet matches neither candidate. Sonnet escalates to Opus.</li>
+      <li><b>Official scoring.</b> Every verdict comes from the official <code>execute_model()</code>, imported unmodified. The pipeline was frozen on a 50-question pilot before the full run.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Limits</h2>
+    <ul class="limits">
+      <li><b>Not the fixed-prompt protocol.</b> The pipeline makes 2 to 3 model calls per question, executes queries and uses larger models. Its numbers are not leaderboard entries.</li>
+      <li><b>One run per configuration.</b> Model sampling is not seeded; see the run-to-run noise above.</li>
+      <li><b>Timing is part of the metric and of the path.</b> The official 30 s budget includes the reference query, and the repair and escalation decisions use the same 30 s limit, so another machine can take another path.
+        Replaying both pipelines from the call cache, <span data-v="replay.total"></span> of <span data-v="replay.of" data-t="int"></span> questions took a different path (<span data-v="replay.by_run.haiku"></span> Haiku, <span data-v="replay.by_run.sonnet"></span> Sonnet).
+        In that replay one final verdict flipped (<span data-v="replay.full_replay_max_ex_change" data-d="1"></span> points); replayed and scored again on its own it was right, for a change of <span data-v="replay.rescored_max_ex_change" data-d="1"></span>.</li>
+      <li><b>Repair on 0 rows is a benchmark assumption.</b> All <span data-v="gold.queries"></span> reference queries return rows (checked before scoring), so an empty result is always wrong here. On a real database an empty answer can be correct.</li>
+      <li><b>Contamination cannot be ruled out.</b> Mini-Dev comes from the BIRD dev set, public since 2023. That affects the published baselines and ours alike. The 2026 update changed reference SQL and evidence, which helps, but does not rule it out.</li>
+      <li><b>The pilot is part of the 500.</b> Mini-Dev has no separate tuning split; the other 450 questions are reported separately for that reason.</li>
+      <li><b>Prices are list-price equivalents</b>, as Claude Code reports them, including its own prompt caching. <b>SQLite only</b>: the MySQL and PostgreSQL splits were not run.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Reproduce</h2>
+    <pre><code>python -m venv .venv &amp;&amp; . .venv/bin/activate
+pip install -r requirements.txt
+python scripts/setup_data.py        # downloads ~0.8 GB, checks hashes
+python scripts/check_gold.py        # 500 reference queries, 0 errors
+python scripts/profile_dbs.py       # one-time column profiles
+python scripts/run.py --base haiku --ids all
+python scripts/report.py --run haiku --ids all
+python scripts/official_per_question.py --run haiku
+python scripts/summary.py
+python scripts/build_site_data.py   # numbers for this page
+python -m pytest -q</code></pre>
+    <p class="note">Models are called through <code>claude -p</code> with no tools, no MCP servers and no user settings, so a Claude subscription is enough. Every call is cached, and an interrupted run resumes.</p>
+  </section>
+
+  <footer>
+    Code: MIT. BIRD Mini-Dev is CC BY-SA 4.0; the predicted SQL in <code>results/</code> is derived from it and shared under the same license. The questions and databases are not redistributed.
+    Benchmark: Li et al., <i>Can LLM Already Serve as a Database Interface?</i>, NeurIPS 2023, and the BIRD team's Mini-Dev 2026 update.
+    Every number on this page is read from <code>site/data/results.json</code>, which <code>scripts/build_site_data.py</code> copies from <code>results/</code>.
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

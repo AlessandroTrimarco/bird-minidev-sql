@@ -1,0 +1,5 @@
+# The official BIRD evaluation_ex.py needs these (it imports the MySQL/PostgreSQL drivers even for SQLite).
+func_timeout==4.3.5
+psycopg2-binary>=2.9
+pymysql>=1.1
+pytest>=8

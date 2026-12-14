@@ -1,0 +1,289 @@
+{
+ "what": "pipeline replayed from the call cache with model calls disabled; SQL executed again (30 s limit)",
+ "runs": {
+  "haiku": {
+   "questions": 500,
+   "cache_misses": [],
+   "questions_with_a_different_path": [
+    93,
+    95,
+    127,
+    144,
+    152
+   ],
+   "n_questions_with_a_different_path": 5,
+   "ex_change_points_by_stage": {
+    "A": 0.0,
+    "B": 0.0,
+    "B_final": 0.0,
+    "vote": 0.0,
+    "final": -0.2
+   },
+   "differences": {
+    "A": [],
+    "B": [],
+    "B_final": [
+     {
+      "qid": 93,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     {
+      "qid": 95,
+      "saved_correct": true,
+      "replay_correct": true
+     },
+     {
+      "qid": 127,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     {
+      "qid": 144,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     {
+      "qid": 152,
+      "saved_correct": true,
+      "replay_correct": true
+     }
+    ],
+    "vote": [
+     {
+      "qid": 93,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     {
+      "qid": 95,
+      "saved_correct": true,
+      "replay_correct": true
+     },
+     {
+      "qid": 127,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     {
+      "qid": 144,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     {
+      "qid": 152,
+      "saved_correct": true,
+      "replay_correct": true
+     }
+    ],
+    "final": [
+     {
+      "qid": 93,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     {
+      "qid": 95,
+      "saved_correct": true,
+      "replay_correct": true
+     },
+     {
+      "qid": 127,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     {
+      "qid": 144,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     {
+      "qid": 152,
+      "saved_correct": true,
+      "replay_correct": false
+     }
+    ]
+   }
+  },
+  "sonnet": {
+   "questions": 500,
+   "cache_misses": [],
+   "questions_with_a_different_path": [],
+   "n_questions_with_a_different_path": 0,
+   "ex_change_points_by_stage": {
+    "A": 0.0,
+    "B": 0.0,
+    "B_final": 0.0,
+    "vote": 0.0,
+    "final": 0.0
+   },
+   "differences": {
+    "A": [],
+    "B": [],
+    "B_final": [],
+    "vote": [],
+    "final": []
+   }
+  }
+ },
+ "total_questions": 1000,
+ "total_with_a_different_path": 5,
+ "rescore": {
+  "haiku": {
+   "per_question": {
+    "93": {
+     "A": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "B": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "B_final": {
+      "same_sql_as_saved": false,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "vote": {
+      "same_sql_as_saved": false,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "final": {
+      "same_sql_as_saved": false,
+      "saved_correct": false,
+      "replay_correct": false
+     }
+    },
+    "95": {
+     "A": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "B": {
+      "same_sql_as_saved": true,
+      "saved_correct": true,
+      "replay_correct": true
+     },
+     "B_final": {
+      "same_sql_as_saved": false,
+      "saved_correct": true,
+      "replay_correct": true
+     },
+     "vote": {
+      "same_sql_as_saved": false,
+      "saved_correct": true,
+      "replay_correct": true
+     },
+     "final": {
+      "same_sql_as_saved": false,
+      "saved_correct": true,
+      "replay_correct": true
+     }
+    },
+    "127": {
+     "A": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "B": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "B_final": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "vote": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "final": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     }
+    },
+    "144": {
+     "A": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "B": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "B_final": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "vote": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "final": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     }
+    },
+    "152": {
+     "A": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "B": {
+      "same_sql_as_saved": true,
+      "saved_correct": false,
+      "replay_correct": false
+     },
+     "B_final": {
+      "same_sql_as_saved": true,
+      "saved_correct": true,
+      "replay_correct": true
+     },
+     "vote": {
+      "same_sql_as_saved": true,
+      "saved_correct": true,
+      "replay_correct": true
+     },
+     "final": {
+      "same_sql_as_saved": true,
+      "saved_correct": true,
+      "replay_correct": true
+     }
+    }
+   },
+   "ex_change_points_by_stage": {
+    "A": 0.0,
+    "B": 0.0,
+    "B_final": 0.0,
+    "vote": 0.0,
+    "final": 0.0
+   }
+  },
+  "sonnet": {
+   "per_question": {},
+   "ex_change_points_by_stage": {
+    "A": 0.0,
+    "B": 0.0,
+    "B_final": 0.0,
+    "vote": 0.0,
+    "final": 0.0
+   }
+  }
+ }
+}

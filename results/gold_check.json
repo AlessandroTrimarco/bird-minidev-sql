@@ -1,0 +1,18 @@
+{
+  "queries": 500,
+  "errors": 0,
+  "error_ids": [],
+  "empty_results": 0,
+  "empty_ids": [],
+  "slow_over_5s": [
+    [
+      40,
+      13.9
+    ],
+    [
+      229,
+      9.8
+    ]
+  ],
+  "total_seconds": 78.1
+}

@@ -1,0 +1,13 @@
+{
+ "gold_as_prediction": {
+  "official_execute_model_sequential_ex": 100.0,
+  "failed_ids": [],
+  "official_cli_4_workers_ex": 99.8
+ },
+ "note": "Sanity checks of the scoring setup. Gold-as-prediction runs every gold query twice inside one 30 s budget; the slowest gold query (id 40, about 14 s alone on this laptop) is the one at risk.",
+ "deliberately_wrong_predictions": {
+  "prediction": "SELECT 1 for every question",
+  "official_cli_4_workers_ex": 1.2,
+  "why_not_zero": "6 of the 500 gold results are the single value 1"
+ }
+}

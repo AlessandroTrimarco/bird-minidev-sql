@@ -1,0 +1,45 @@
+{
+ "what": "mean claude -p process seconds per question for the calls each stage needs (SQL execution not included)",
+ "runs": {
+  "haiku": {
+   "questions": 500,
+   "questions_with_clean_timing": 433,
+   "mean_seconds": {
+    "A": 7.6,
+    "B": 7.0,
+    "B_final": 7.4,
+    "vote": 15.5,
+    "final": 17.8
+   },
+   "median_seconds": {
+    "A": 7.0,
+    "B": 6.5,
+    "B_final": 6.6,
+    "vote": 13.9,
+    "final": 15.6
+   }
+  },
+  "sonnet": {
+   "questions": 500,
+   "questions_with_clean_timing": 423,
+   "mean_seconds": {
+    "A": 6.9,
+    "B": 6.0,
+    "B_final": 6.1,
+    "vote": 13.3,
+    "final": 14.9
+   },
+   "median_seconds": {
+    "A": 6.6,
+    "B": 5.5,
+    "B_final": 5.5,
+    "vote": 12.2,
+    "final": 12.9
+   }
+  }
+ },
+ "study": {
+  "claude_processes": 2577,
+  "active_wall_hours": 4.8
+ }
+}

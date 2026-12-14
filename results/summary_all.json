@@ -1,0 +1,696 @@
+{
+ "ids": "all",
+ "metric": "strict EX (%), official execute_model per question, sequential",
+ "rows": [
+  {
+   "pipeline": "Haiku 5.5",
+   "stage": "A",
+   "label": "Official fixed prompt (our reproduction)",
+   "n": 500,
+   "ex": 61.6,
+   "ci95": [
+    57.4,
+    65.8
+   ],
+   "challenging_ex": 60.87,
+   "ex_without_pilot_questions": 61.11,
+   "official_cli_ex_4_workers": 61.6,
+   "our_scorer_ex": 61.6,
+   "calls_per_question": 1.0,
+   "list_usd_per_question": 0.0021,
+   "escalated": null,
+   "official_cli_soft_f1": 66.12,
+   "model_seconds_per_question": 7.6
+  },
+  {
+   "pipeline": "Haiku 5.5",
+   "stage": "B",
+   "label": "+ schema linking (enriched prompt, 1 call)",
+   "n": 500,
+   "ex": 69.2,
+   "ci95": [
+    65.2,
+    73.2
+   ],
+   "challenging_ex": 69.78,
+   "ex_without_pilot_questions": 68.89,
+   "official_cli_ex_4_workers": 69.2,
+   "our_scorer_ex": 69.2,
+   "calls_per_question": 1.0,
+   "list_usd_per_question": 0.0034,
+   "escalated": null,
+   "official_cli_soft_f1": null,
+   "model_seconds_per_question": 7.0
+  },
+  {
+   "pipeline": "Haiku 5.5",
+   "stage": "B_final",
+   "label": "+ execution check and one repair round",
+   "n": 500,
+   "ex": 71.6,
+   "ci95": [
+    67.6,
+    75.6
+   ],
+   "challenging_ex": 72.17,
+   "ex_without_pilot_questions": 71.56,
+   "official_cli_ex_4_workers": 71.6,
+   "our_scorer_ex": 71.6,
+   "calls_per_question": 1.04,
+   "list_usd_per_question": 0.0035,
+   "escalated": null,
+   "official_cli_soft_f1": null,
+   "model_seconds_per_question": 7.4
+  },
+  {
+   "pipeline": "Haiku 5.5",
+   "stage": "vote",
+   "label": "+ second candidate and vote by result",
+   "n": 500,
+   "ex": 72.0,
+   "ci95": [
+    68.0,
+    76.0
+   ],
+   "challenging_ex": 72.61,
+   "ex_without_pilot_questions": 72.0,
+   "official_cli_ex_4_workers": 72.0,
+   "our_scorer_ex": 72.0,
+   "calls_per_question": 2.09,
+   "list_usd_per_question": 0.0058,
+   "escalated": null,
+   "official_cli_soft_f1": null,
+   "model_seconds_per_question": 15.5
+  },
+  {
+   "pipeline": "Haiku 5.5",
+   "stage": "final",
+   "label": "+ cascade: disagreements go to Sonnet, then Opus",
+   "n": 500,
+   "ex": 80.0,
+   "ci95": [
+    76.4,
+    83.4
+   ],
+   "challenging_ex": 80.22,
+   "ex_without_pilot_questions": 80.0,
+   "official_cli_ex_4_workers": 80.0,
+   "our_scorer_ex": 80.0,
+   "calls_per_question": 2.4,
+   "list_usd_per_question": 0.0216,
+   "escalated": {
+    "sonnet": 29.8,
+    "opus": 1.2
+   },
+   "official_cli_soft_f1": 82.37,
+   "model_seconds_per_question": 17.8
+  },
+  {
+   "pipeline": "Sonnet 5.5",
+   "stage": "A",
+   "label": "Official fixed prompt (our reproduction)",
+   "n": 500,
+   "ex": 83.4,
+   "ci95": [
+    80.0,
+    86.6
+   ],
+   "challenging_ex": 84.13,
+   "ex_without_pilot_questions": 84.0,
+   "official_cli_ex_4_workers": 81.8,
+   "our_scorer_ex": 83.4,
+   "calls_per_question": 1.0,
+   "list_usd_per_question": 0.0251,
+   "escalated": null,
+   "official_cli_soft_f1": 82.49,
+   "model_seconds_per_question": 6.9
+  },
+  {
+   "pipeline": "Sonnet 5.5",
+   "stage": "B",
+   "label": "+ schema linking (enriched prompt, 1 call)",
+   "n": 500,
+   "ex": 82.8,
+   "ci95": [
+    79.4,
+    86.0
+   ],
+   "challenging_ex": 83.26,
+   "ex_without_pilot_questions": 82.67,
+   "official_cli_ex_4_workers": 81.4,
+   "our_scorer_ex": 82.8,
+   "calls_per_question": 1.0,
+   "list_usd_per_question": 0.0425,
+   "escalated": null,
+   "official_cli_soft_f1": null,
+   "model_seconds_per_question": 6.0
+  },
+  {
+   "pipeline": "Sonnet 5.5",
+   "stage": "B_final",
+   "label": "+ execution check and one repair round",
+   "n": 500,
+   "ex": 84.8,
+   "ci95": [
+    81.6,
+    88.0
+   ],
+   "challenging_ex": 85.0,
+   "ex_without_pilot_questions": 84.44,
+   "official_cli_ex_4_workers": 84.0,
+   "our_scorer_ex": 84.8,
+   "calls_per_question": 1.02,
+   "list_usd_per_question": 0.0439,
+   "escalated": null,
+   "official_cli_soft_f1": null,
+   "model_seconds_per_question": 6.1
+  },
+  {
+   "pipeline": "Sonnet 5.5",
+   "stage": "vote",
+   "label": "+ second candidate and vote by result",
+   "n": 500,
+   "ex": 84.8,
+   "ci95": [
+    81.6,
+    88.0
+   ],
+   "challenging_ex": 85.0,
+   "ex_without_pilot_questions": 84.44,
+   "official_cli_ex_4_workers": 84.2,
+   "our_scorer_ex": 84.8,
+   "calls_per_question": 2.05,
+   "list_usd_per_question": 0.0708,
+   "escalated": null,
+   "official_cli_soft_f1": null,
+   "model_seconds_per_question": 13.3
+  },
+  {
+   "pipeline": "Sonnet 5.5",
+   "stage": "final",
+   "label": "+ cascade: disagreements go to Opus",
+   "n": 500,
+   "ex": 90.4,
+   "ci95": [
+    87.8,
+    92.8
+   ],
+   "challenging_ex": 91.3,
+   "ex_without_pilot_questions": 90.44,
+   "official_cli_ex_4_workers": 89.8,
+   "our_scorer_ex": 90.4,
+   "calls_per_question": 2.2,
+   "list_usd_per_question": 0.0849,
+   "escalated": {
+    "opus": 15.0
+   },
+   "official_cli_soft_f1": 88.85,
+   "model_seconds_per_question": 14.9
+  }
+ ],
+ "published_baselines": [
+  {
+   "system": "Claude Opus 5.5",
+   "ex": 90.0,
+   "source": "https://huggingface.co/datasets/birdsql/bird_mini_dev"
+  },
+  {
+   "system": "GPT-6.1 Sol",
+   "ex": 88.0,
+   "source": "https://huggingface.co/datasets/birdsql/bird_mini_dev"
+  },
+  {
+   "system": "Claude Sonnet 5.5",
+   "ex": 86.6,
+   "source": "https://huggingface.co/datasets/birdsql/bird_mini_dev"
+  },
+  {
+   "system": "Claude Haiku 5.5",
+   "ex": 59.6,
+   "source": "https://huggingface.co/datasets/birdsql/bird_mini_dev"
+  },
+  {
+   "system": "Empirical upper bound (any evaluated model correct)",
+   "ex": 99.6,
+   "source": "https://huggingface.co/datasets/birdsql/bird_mini_dev"
+  }
+ ],
+ "runs": {
+  "haiku": {
+   "n": 500,
+   "calls": {
+    "total": 1201,
+    "per_question": 2.4,
+    "by_model": {
+     "claude-haiku-5-5": 1046,
+     "claude-sonnet-5-5": 149,
+     "claude-opus-5-5": 6
+    },
+    "by_stage": {
+     "A": 500,
+     "B": 500,
+     "arbiter_sonnet": 149,
+     "A_repair": 26,
+     "B_repair": 20,
+     "arbiter_opus": 6
+    },
+    "call_seconds_incl_slot_wait_sum": 63772,
+    "call_seconds_incl_slot_wait_per_question": 127.5
+   },
+   "vote": {
+    "agree_share": 70.2,
+    "ex_when_agree": 78.9,
+    "ex_when_disagree_final": 82.6,
+    "ex_when_disagree_B_final": 54.4,
+    "escalated_share": {
+     "sonnet": 29.8,
+     "opus": 1.2
+    },
+    "oracle_A_or_B": 81.6
+   },
+   "list_cost": {
+    "A": {
+     "usd_total": 1.03,
+     "usd_per_question": 0.0021
+    },
+    "B": {
+     "usd_total": 1.68,
+     "usd_per_question": 0.0034
+    },
+    "B_final": {
+     "usd_total": 1.77,
+     "usd_per_question": 0.0035
+    },
+    "vote": {
+     "usd_total": 2.9,
+     "usd_per_question": 0.0058
+    },
+    "final": {
+     "usd_total": 10.78,
+     "usd_per_question": 0.0216
+    }
+   },
+   "latency": {
+    "attempts_logged": {
+     "ok": 1291,
+     "failed": 2
+    },
+    "claude_processes": 1293,
+    "claude_processes_by_model": {
+     "claude-haiku-5-5": 1117,
+     "claude-sonnet-5-5": 170,
+     "claude-opus-5-5": 6
+    },
+    "claude_process_seconds": 18132,
+    "active_wall_seconds_estimate": 16002,
+    "first_call": "2026-12-12T18:41:28",
+    "last_call": "2026-12-13T18:25:18",
+    "per_model": {
+     "claude-haiku-5-5": {
+      "calls": 962,
+      "median_s": 6.9,
+      "mean_s": 7.8
+     },
+     "claude-sonnet-5-5": {
+      "calls": 146,
+      "median_s": 7.3,
+      "mean_s": 7.9
+     },
+     "claude-opus-5-5": {
+      "calls": 6,
+      "median_s": 11.0,
+      "mean_s": 10.7
+     }
+    },
+    "note": "latency = claude -p process time, measured on calls logged after slot waiting was separated (earlier ledger entries mixed in the wait for a free slot and are left out)"
+   },
+   "sessions": [
+    {
+     "ids": "pilot",
+     "stages": [
+      "A",
+      "B",
+      "repair",
+      "cascade"
+     ],
+     "questions": 50,
+     "new_calls": 101,
+     "wall_seconds": 805,
+     "start": "2026-12-12T18:45:22"
+    },
+    {
+     "ids": "all",
+     "stages": [
+      "A",
+      "B",
+      "repair",
+      "cascade"
+     ],
+     "questions": 296,
+     "new_calls": 700,
+     "wall_seconds": 8085,
+     "start": "2026-12-13T16:05:28"
+    },
+    {
+     "ids": [
+      3,
+      7,
+      13,
+      24,
+      26,
+      29,
+      30,
+      31,
+      32,
+      35,
+      36,
+      37,
+      41,
+      43,
+      47,
+      62,
+      65,
+      66,
+      68,
+      71,
+      81,
+      82,
+      89,
+      91,
+      93,
+      94,
+      100,
+      103,
+      105,
+      107,
+      108,
+      116,
+      117,
+      135,
+      150,
+      176,
+      313,
+      455
+     ],
+     "stages": [
+      "A",
+      "B",
+      "repair",
+      "cascade"
+     ],
+     "questions": 38,
+     "new_calls": 58,
+     "wall_seconds": 276,
+     "start": "2026-12-13T18:20:42"
+    }
+   ],
+   "gain_final_minus_fixed_prompt": {
+    "ex_points": 18.4,
+    "ci95": [
+     14.8,
+     22.0
+    ],
+    "steps": {
+     "A->B": {
+      "ex_points": 7.6,
+      "ci95": [
+       3.0,
+       12.2
+      ],
+      "questions_changed": 148
+     },
+     "B->B_final": {
+      "ex_points": 2.4,
+      "ci95": [
+       1.2,
+       3.8
+      ],
+      "questions_changed": 12
+     },
+     "B_final->vote": {
+      "ex_points": 0.4,
+      "ci95": [
+       0.0,
+       1.0
+      ],
+      "questions_changed": 2
+     },
+     "vote->final": {
+      "ex_points": 8.0,
+      "ci95": [
+       5.4,
+       10.8
+      ],
+      "questions_changed": 50
+     }
+    }
+   },
+   "seconds_per_question": {
+    "questions": 500,
+    "questions_with_clean_timing": 433,
+    "mean_seconds": {
+     "A": 7.6,
+     "B": 7.0,
+     "B_final": 7.4,
+     "vote": 15.5,
+     "final": 17.8
+    },
+    "median_seconds": {
+     "A": 7.0,
+     "B": 6.5,
+     "B_final": 6.6,
+     "vote": 13.9,
+     "final": 15.6
+    }
+   }
+  },
+  "sonnet": {
+   "n": 500,
+   "calls": {
+    "total": 1102,
+    "per_question": 2.2,
+    "by_model": {
+     "claude-sonnet-5-5": 1027,
+     "claude-opus-5-5": 75
+    },
+    "by_stage": {
+     "A": 500,
+     "B": 500,
+     "arbiter_opus": 75,
+     "B_repair": 12,
+     "A_repair": 15
+    },
+    "call_seconds_incl_slot_wait_sum": 58950,
+    "call_seconds_incl_slot_wait_per_question": 117.9
+   },
+   "vote": {
+    "agree_share": 85.0,
+    "ex_when_agree": 91.5,
+    "ex_when_disagree_final": 84.0,
+    "ex_when_disagree_B_final": 46.7,
+    "escalated_share": {
+     "opus": 15.0
+    },
+    "oracle_A_or_B": 92.6
+   },
+   "list_cost": {
+    "A": {
+     "usd_total": 12.55,
+     "usd_per_question": 0.0251
+    },
+    "B": {
+     "usd_total": 21.27,
+     "usd_per_question": 0.0425
+    },
+    "B_final": {
+     "usd_total": 21.95,
+     "usd_per_question": 0.0439
+    },
+    "vote": {
+     "usd_total": 35.38,
+     "usd_per_question": 0.0708
+    },
+    "final": {
+     "usd_total": 42.47,
+     "usd_per_question": 0.0849
+    }
+   },
+   "latency": {
+    "attempts_logged": {
+     "ok": 1180,
+     "failed": 4
+    },
+    "claude_processes": 1184,
+    "claude_processes_by_model": {
+     "claude-sonnet-5-5": 1095,
+     "claude-opus-5-5": 89
+    },
+    "claude_process_seconds": 14959,
+    "active_wall_seconds_estimate": 15480,
+    "first_call": "2026-12-12T18:45:59",
+    "last_call": "2026-12-13T18:18:23",
+    "per_model": {
+     "claude-sonnet-5-5": {
+      "calls": 932,
+      "median_s": 6.1,
+      "mean_s": 6.7
+     },
+     "claude-opus-5-5": {
+      "calls": 75,
+      "median_s": 10.3,
+      "mean_s": 12.5
+     }
+    },
+    "note": "latency = claude -p process time, measured on calls logged after slot waiting was separated (earlier ledger entries mixed in the wait for a free slot and are left out)"
+   },
+   "sessions": [
+    {
+     "ids": "pilot",
+     "stages": [
+      "A",
+      "B",
+      "repair",
+      "cascade"
+     ],
+     "questions": 50,
+     "new_calls": 109,
+     "wall_seconds": 773,
+     "start": "2026-12-12T18:45:48"
+    },
+    {
+     "ids": "all",
+     "stages": [
+      "A",
+      "B",
+      "repair",
+      "cascade"
+     ],
+     "questions": 256,
+     "new_calls": 554,
+     "wall_seconds": 6763,
+     "start": "2026-12-13T16:05:28"
+    },
+    {
+     "ids": [
+      3,
+      7,
+      13,
+      14,
+      20,
+      24,
+      26,
+      29,
+      30,
+      31,
+      32,
+      35,
+      36,
+      37,
+      41,
+      43,
+      47,
+      62,
+      65,
+      66,
+      73,
+      77,
+      82,
+      86,
+      89,
+      91,
+      94,
+      100,
+      101,
+      103,
+      105,
+      108,
+      115,
+      117,
+      118,
+      130,
+      136,
+      137,
+      138,
+      140,
+      143,
+      147,
+      149,
+      150,
+      176,
+      234,
+      313
+     ],
+     "stages": [
+      "A",
+      "B",
+      "repair",
+      "cascade"
+     ],
+     "questions": 47,
+     "new_calls": 59,
+     "wall_seconds": 1108,
+     "start": "2026-12-13T17:59:55"
+    }
+   ],
+   "gain_final_minus_fixed_prompt": {
+    "ex_points": 7.0,
+    "ci95": [
+     4.4,
+     9.6
+    ],
+    "steps": {
+     "A->B": {
+      "ex_points": -0.6,
+      "ci95": [
+       -4.2,
+       3.2
+      ],
+      "questions_changed": 85
+     },
+     "B->B_final": {
+      "ex_points": 2.0,
+      "ci95": [
+       0.8,
+       3.4
+      ],
+      "questions_changed": 10
+     },
+     "B_final->vote": {
+      "ex_points": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "questions_changed": 0
+     },
+     "vote->final": {
+      "ex_points": 5.6,
+      "ci95": [
+       3.2,
+       8.0
+      ],
+      "questions_changed": 38
+     }
+    }
+   },
+   "seconds_per_question": {
+    "questions": 500,
+    "questions_with_clean_timing": 423,
+    "mean_seconds": {
+     "A": 6.9,
+     "B": 6.0,
+     "B_final": 6.1,
+     "vote": 13.3,
+     "final": 14.9
+    },
+    "median_seconds": {
+     "A": 6.6,
+     "B": 5.5,
+     "B_final": 5.5,
+     "vote": 12.2,
+     "final": 12.9
+    }
+   }
+  }
+ }
+}

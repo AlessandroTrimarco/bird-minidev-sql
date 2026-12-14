@@ -1,0 +1,378 @@
+{
+ "what": "official fixed prompt re-sent with the same configuration as the saved run (default effort)",
+ "scoring": "new query: birdsql.score.is_correct; saved query: official per-question verdict of stage A",
+ "runs": {
+  "sonnet": {
+   "n": 40,
+   "sample": "first 40 ids of the effort check",
+   "saved_correct": 30,
+   "rerun_correct": 34,
+   "verdicts_changed": 8,
+   "verdicts_changed_ids": [
+    1,
+    5,
+    45,
+    160,
+    186,
+    204,
+    225,
+    245
+   ],
+   "identical_sql_text": 7,
+   "rerun_correct_only_with_120s_limit": [
+    204
+   ],
+   "errors": 0,
+   "per_question": {
+    "1": {
+     "saved_correct": false,
+     "rerun_correct": true
+    },
+    "5": {
+     "saved_correct": false,
+     "rerun_correct": true
+    },
+    "12": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "39": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "41": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "45": {
+     "saved_correct": false,
+     "rerun_correct": true
+    },
+    "46": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "50": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "52": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "56": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "59": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "60": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "66": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "72": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "107": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "114": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "122": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "128": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "132": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "147": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "149": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "158": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "160": {
+     "saved_correct": true,
+     "rerun_correct": false
+    },
+    "163": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "174": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "178": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "182": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "186": {
+     "saved_correct": false,
+     "rerun_correct": true
+    },
+    "188": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "192": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "203": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "204": {
+     "saved_correct": true,
+     "rerun_correct": false,
+     "correct_only_with_120s_limit": 83.9
+    },
+    "215": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "216": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "217": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "225": {
+     "saved_correct": false,
+     "rerun_correct": true
+    },
+    "230": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "234": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "236": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "245": {
+     "saved_correct": false,
+     "rerun_correct": true
+    }
+   }
+  },
+  "haiku": {
+   "n": 40,
+   "sample": "random.Random(1313).sample(range(500), 40)",
+   "saved_correct": 22,
+   "rerun_correct": 22,
+   "verdicts_changed": 6,
+   "verdicts_changed_ids": [
+    133,
+    190,
+    238,
+    265,
+    420,
+    479
+   ],
+   "identical_sql_text": 6,
+   "rerun_correct_only_with_120s_limit": [],
+   "errors": 0,
+   "per_question": {
+    "45": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "79": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "81": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "83": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "99": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "107": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "131": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "133": {
+     "saved_correct": false,
+     "rerun_correct": true
+    },
+    "134": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "151": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "157": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "173": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "184": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "188": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "190": {
+     "saved_correct": true,
+     "rerun_correct": false
+    },
+    "198": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "216": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "232": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "238": {
+     "saved_correct": true,
+     "rerun_correct": false
+    },
+    "241": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "259": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "265": {
+     "saved_correct": true,
+     "rerun_correct": false
+    },
+    "287": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "313": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "316": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "341": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "347": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "394": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "419": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "420": {
+     "saved_correct": false,
+     "rerun_correct": true
+    },
+    "426": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "449": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "451": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "452": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "458": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "476": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "479": {
+     "saved_correct": false,
+     "rerun_correct": true
+    },
+    "483": {
+     "saved_correct": true,
+     "rerun_correct": true
+    },
+    "486": {
+     "saved_correct": false,
+     "rerun_correct": false
+    },
+    "492": {
+     "saved_correct": true,
+     "rerun_correct": true
+    }
+   }
+  }
+ },
+ "pooled": {
+  "n": 80,
+  "verdicts_changed": 14,
+  "share": 0.175,
+  "run_noise_sd_points_500q": 1.32,
+  "note": "run_noise_sd = 100*sqrt(p/2/500): SD of a 500-question EX from sampling noise alone, if a share p of verdicts flips between two runs"
+ }
+}

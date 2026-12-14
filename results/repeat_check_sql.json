@@ -1,0 +1,402 @@
+{
+ "sonnet:1": {
+  "sql": "SELECT s.School, s.DOCType\nFROM frpm f\nJOIN schools s ON f.CDSCode = s.CDSCode\nWHERE s.FundingType = 'Locally funded'\n  AND (f.`Enrollment (K-12)` - f.`Enrollment (Ages 5-17)`) > (\n    SELECT AVG(f2.`Enrollment (K-12)` - f2.`Enrollment (Ages 5-17)`)\n    FROM frpm f2\n    JOIN schools s2 ON f2.CDSCode = s2.CDSCode\n    WHERE s2.FundingType = 'Locally funded'\n  )",
+  "seconds": 7.1,
+  "error": ""
+ },
+ "sonnet:5": {
+  "sql": "SELECT COUNT(CDSCode)\nFROM frpm\nWHERE `County Name` = 'Los Angeles'\n  AND `Charter School (Y/N)` = 0\n  AND `Free Meal Count (K-12)` * 100.0 / `Enrollment (K-12)` < 0.18",
+  "seconds": 6.6,
+  "error": ""
+ },
+ "sonnet:12": {
+  "sql": "SELECT s.School, s.MailStreet\nFROM schools s\nJOIN satscores t ON t.cds = s.CDSCode\nWHERE s.DOCType = 'State Board of Education'\n  AND t.rtype = 'S'\n  AND t.AvgScrRead = (\n    SELECT MAX(t2.AvgScrRead)\n    FROM schools s2\n    JOIN satscores t2 ON t2.cds = s2.CDSCode\n    WHERE s2.DOCType = 'State Board of Education'\n      AND t2.rtype = 'S'\n  )",
+  "seconds": 6.7,
+  "error": ""
+ },
+ "sonnet:39": {
+  "sql": "WITH c AS (\n    SELECT 'Santa Barbara' AS County\n    UNION\n    SELECT County FROM schools WHERE CDSCode IN ('1100170109835', '01100170109835')\n)\nSELECT c.County, COUNT(s.CDSCode) AS ExclusiveVirtualSchools\nFROM c\nLEFT JOIN schools s ON s.County = c.County AND s.Virtual = 'F'\nGROUP BY c.County\nORDER BY ExclusiveVirtualSchools DESC, c.County ASC",
+  "seconds": 7.4,
+  "error": ""
+ },
+ "sonnet:41": {
+  "sql": "SELECT s.School, s.Street\nFROM frpm f\nJOIN schools s ON s.CDSCode = f.CDSCode\nWHERE f.`Enrollment (K-12)` - f.`Enrollment (Ages 5-17)` > 30\n  AND f.`High Grade` IN ('K','KG','1','2','3','4','5','6','7','8')\n  AND s.School IS NOT NULL\n  AND TRIM(s.School) <> ''",
+  "seconds": 7.7,
+  "error": ""
+ },
+ "sonnet:45": {
+  "sql": "SELECT s.Street, s.City, s.Zip, s.State\nFROM satscores AS t\nJOIN schools AS s ON s.CDSCode = t.cds\nWHERE t.rtype = 'S'\n  AND t.NumTstTakr >= 700\nORDER BY CAST(t.NumGE1500 AS REAL) / t.NumTstTakr ASC,\n         CAST(SUBSTR(s.CDSCode, 8) AS INTEGER) ASC\nLIMIT 1",
+  "seconds": 5.0,
+  "error": ""
+ },
+ "sonnet:46": {
+  "sql": "SELECT s.City, COUNT(*) AS magnet_school_count\nFROM frpm f\nJOIN schools s ON f.CDSCode = s.CDSCode\nWHERE s.Magnet = 1\n  AND f.`NSLP Provision Status` LIKE '%Provision 2%'\n  AND f.`NSLP Provision Status` NOT LIKE '%Multiple%'\nGROUP BY s.City",
+  "seconds": 6.7,
+  "error": ""
+ },
+ "sonnet:50": {
+  "sql": "WITH ruling_counts AS (\n    SELECT uuid, COUNT(*) AS cnt\n    FROM rulings\n    GROUP BY uuid\n)\nSELECT DISTINCT c.name, c.artist, c.isPromo\nFROM cards c\nJOIN ruling_counts rc ON rc.uuid = c.uuid\nWHERE rc.cnt = (SELECT MAX(cnt) FROM ruling_counts)",
+  "seconds": 4.8,
+  "error": ""
+ },
+ "sonnet:52": {
+  "sql": "SELECT GROUP_CONCAT(text, ' ')\nFROM (SELECT DISTINCT text FROM cards WHERE name = 'Benalish Knight' AND text IS NOT NULL)",
+  "seconds": 3.5,
+  "error": ""
+ },
+ "sonnet:56": {
+  "sql": "SELECT COUNT(DISTINCT c.uuid)\nFROM cards c\nJOIN rulings r ON r.uuid = c.uuid\nWHERE (c.power IS NULL OR c.power LIKE '%*%')\n  AND r.text LIKE '%triggered ability%'",
+  "seconds": 4.9,
+  "error": ""
+ },
+ "sonnet:59": {
+  "sql": "SELECT COUNT(DISTINCT s.id)\nFROM sets s\nJOIN set_translations st ON st.setCode = s.code\nWHERE s.block = 'Ice Age'\n  AND st.language = 'Italian'",
+  "seconds": 3.7,
+  "error": ""
+ },
+ "sonnet:60": {
+  "sql": "SELECT 100.0 * SUM(CASE WHEN c.cardKingdomId IS NOT NULL AND c.cardKingdomFoilId IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*) AS percentage\nFROM cards c\nJOIN sets s ON c.setCode = s.code\nWHERE s.name = 'Coldsnap'",
+  "seconds": 4.1,
+  "error": ""
+ },
+ "sonnet:66": {
+  "sql": "SELECT\n    s.type,\n    SUM(CASE WHEN EXISTS (\n            SELECT 1 FROM set_translations st\n            WHERE st.setCode = s.code\n              AND st.translation IS NOT NULL\n              AND st.translation <> ''\n        ) THEN 1 ELSE 0 END) AS translated_set_count,\n    SUM(CASE WHEN EXISTS (\n            SELECT 1 FROM set_translations st\n            WHERE st.setCode = s.code\n              AND st.translation IS NOT NULL\n              AND st.translation <> ''\n        ) THEN COALESCE(s.baseSetSize, 0) ELSE 0 END) AS total_cards\nFROM sets s\nGROUP BY s.type\nORDER BY s.type",
+  "seconds": 8.0,
+  "error": ""
+ },
+ "sonnet:72": {
+  "sql": "SELECT COUNT(*)\nFROM cards\nWHERE (',' || REPLACE(keywords, ', ', ',') || ',') LIKE '%,Flying,%'\n  AND (',' || REPLACE(keywords, ', ', ',') || ',') LIKE '%,Cycling,%'",
+  "seconds": 5.3,
+  "error": ""
+ },
+ "sonnet:107": {
+  "sql": "SELECT t.name AS japanese_name,\n       t.type AS english_type,\n       COALESCE(SUM(r.cnt), 0) AS total_rulings\nFROM (\n    SELECT DISTINCT f.name, c.type, c.uuid\n    FROM cards c\n    JOIN foreign_data f ON f.uuid = c.uuid\n    WHERE c.watermark = 'boros'\n      AND f.language = 'Japanese'\n) t\nLEFT JOIN (\n    SELECT uuid, COUNT(*) AS cnt\n    FROM rulings\n    GROUP BY uuid\n) r ON r.uuid = t.uuid\nGROUP BY t.name, t.type",
+  "seconds": 7.9,
+  "error": ""
+ },
+ "sonnet:114": {
+  "sql": "SELECT COUNT(DISTINCT c.id)\nFROM cards c\nJOIN sets s ON c.setCode = s.code\nJOIN foreign_data f ON f.uuid = c.uuid\nWHERE s.name = 'Coldsnap'\n  AND f.language = 'Italian'\n  AND f.text IS NOT NULL\n  AND f.text <> ''",
+  "seconds": 4.3,
+  "error": ""
+ },
+ "sonnet:122": {
+  "sql": "SELECT p.Id, u.DisplayName\nFROM posts p\nJOIN users u ON p.OwnerUserId = u.Id\nWHERE strftime('%Y', p.CreaionDate) = '2010'\nORDER BY p.FavoriteCount DESC\nLIMIT 1",
+  "seconds": 4.1,
+  "error": ""
+ },
+ "sonnet:128": {
+  "sql": "SELECT ROUND(AVG(Age), 2)\nFROM users\nWHERE Id IN (\n    SELECT UserId\n    FROM comments\n    WHERE Text LIKE '%http://%'\n)",
+  "seconds": 4.3,
+  "error": ""
+ },
+ "sonnet:132": {
+  "sql": "WITH german_users AS (\n    SELECT Id, Reputation\n    FROM users\n    WHERE Location LIKE '%Germany%'\n),\nposts2012 AS (\n    SELECT Id, Score, LastEditorUserId\n    FROM posts\n    WHERE strftime('%Y', CreaionDate) = '2012'\n)\nSELECT\n    (SELECT SUM(Score)\n     FROM posts2012\n     WHERE LastEditorUserId IN (SELECT Id FROM german_users)) AS german_editor_posts_score,\n    (SELECT SUM(Score)\n     FROM posts2012\n     WHERE LastEditorUserId IS NULL\n        OR LastEditorUserId NOT IN (SELECT Id FROM german_users)) AS other_posts_score,\n    (SELECT COUNT(*)\n     FROM german_users\n     WHERE Id IN (SELECT LastEditorUserId FROM posts2012)) AS german_editor_count,\n    (SELECT SUM(Reputation)\n     FROM german_users\n     WHERE Id IN (SELECT LastEditorUserId FROM posts2012)) AS german_editor_total_reputation",
+  "seconds": 9.1,
+  "error": ""
+ },
+ "sonnet:147": {
+  "sql": "SELECT ROUND(\n    100.0 * SUM(CASE WHEN u.Id IS NULL OR u.Reputation < 1000 THEN 1 ELSE 0 END) / COUNT(*),\n    2\n) AS percentage\nFROM posts p\nLEFT JOIN users u ON p.OwnerUserId = u.Id\nWHERE strftime('%Y', p.CreaionDate) = '2010'\n  AND p.Score > 5",
+  "seconds": 4.4,
+  "error": ""
+ },
+ "sonnet:149": {
+  "sql": "WITH totals AS (\n    SELECT c.CustomerID, c.Segment, SUM(y.Consumption) AS total\n    FROM customers c\n    JOIN yearmonth y ON y.CustomerID = c.CustomerID\n    WHERE c.Currency = 'CZK'\n      AND y.Date LIKE '2013%'\n      AND c.Segment IN ('SME', 'LAM', 'KAM')\n    GROUP BY c.CustomerID, c.Segment\n),\nranked AS (\n    SELECT Segment, CustomerID, total,\n           ROW_NUMBER() OVER (PARTITION BY Segment ORDER BY total ASC, CustomerID ASC) AS rn\n    FROM totals\n),\npicked AS (\n    SELECT Segment, total FROM ranked WHERE rn = 1\n)\nSELECT\n    ROUND(MAX(CASE WHEN Segment = 'SME' THEN total END) - MAX(CASE WHEN Segment = 'LAM' THEN total END), 2) AS SME_minus_LAM,\n    ROUND(MAX(CASE WHEN Segment = 'LAM' THEN total END) - MAX(CASE WHEN Segment = 'KAM' THEN total END), 2) AS LAM_minus_KAM,\n    ROUND(MAX(CASE WHEN Segment = 'KAM' THEN total END) - MAX(CASE WHEN Segment = 'SME' THEN total END), 2) AS KAM_minus_SME\nFROM picked",
+  "seconds": 7.0,
+  "error": ""
+ },
+ "sonnet:158": {
+  "sql": "SELECT ROUND(\n  (SELECT MAX(total) FROM (SELECT SUM(Consumption) AS total FROM yearmonth WHERE SUBSTR(Date,1,4) = '2013' GROUP BY Date))\n  -\n  (SELECT MAX(total) FROM (SELECT SUM(Consumption) AS total FROM yearmonth WHERE SUBSTR(Date,1,4) = '2012' GROUP BY Date))\n, 0) AS difference",
+  "seconds": 4.4,
+  "error": ""
+ },
+ "sonnet:160": {
+  "sql": "SELECT ROUND(\n    AVG(CASE WHEN c.Currency = 'CZK' THEN y.Consumption END)\n  - AVG(CASE WHEN c.Currency = 'EUR' THEN y.Consumption END)\n, 0) AS consumption_difference\nFROM yearmonth y\nJOIN customers c ON c.CustomerID = y.CustomerID\nWHERE y.Date >= '201201' AND y.Date <= '201212'\n  AND c.Currency IN ('CZK', 'EUR')",
+  "seconds": 6.7,
+  "error": ""
+ },
+ "sonnet:163": {
+  "sql": "SELECT T.team_long_name\nFROM Match M\nJOIN League L ON M.league_id = L.id\nJOIN Team T ON M.away_team_api_id = T.team_api_id\nWHERE L.name = 'Scotland Premier League'\n  AND M.season = '2009/2010'\n  AND M.away_team_goal > M.home_team_goal\nGROUP BY M.away_team_api_id, T.team_long_name\nHAVING COUNT(*) = (\n    SELECT MAX(cnt) FROM (\n        SELECT COUNT(*) AS cnt\n        FROM Match M2\n        JOIN League L2 ON M2.league_id = L2.id\n        WHERE L2.name = 'Scotland Premier League'\n          AND M2.season = '2009/2010'\n          AND M2.away_team_goal > M2.home_team_goal\n        GROUP BY M2.away_team_api_id\n    )\n)",
+  "seconds": 4.8,
+  "error": ""
+ },
+ "sonnet:174": {
+  "sql": "WITH latest AS (\n    SELECT player_api_id, MAX(date) AS d\n    FROM Player_Attributes\n    WHERE date(date) <= '2010-12-31'\n    GROUP BY player_api_id\n),\nshortlist AS (\n    SELECT pa.player_api_id\n    FROM Player_Attributes pa\n    JOIN latest l ON pa.player_api_id = l.player_api_id AND pa.date = l.d\n    WHERE pa.overall_rating > 80\n),\napps AS (\n    SELECT id, home_player_1 AS player FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, home_player_2 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, home_player_3 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, home_player_4 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, home_player_5 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, home_player_6 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, home_player_7 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, home_player_8 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, home_player_9 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, home_player_10 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, home_player_11 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, away_player_1 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, away_player_2 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, away_player_3 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, away_player_4 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, away_player_5 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, away_player_6 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, away_player_7 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, away_player_8 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, away_player_9 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, away_player_10 FROM Match WHERE season = '2010/2011'\n    UNION SELECT id, away_player_11 FROM Match WHERE season = '2010/2011'\n)\nSELECT ROUND(AVG(cnt), 2) AS avg_matches\nFROM (\n    SELECT s.player_api_id, COUNT(a.id) AS cnt\n    FROM shortlist s\n    LEFT JOIN apps a ON a.player = s.player_api_id\n    GROUP BY s.player_api_id\n)",
+  "seconds": 12.5,
+  "error": ""
+ },
+ "sonnet:178": {
+  "sql": "SELECT ROUND(AVG(weight), 1)\nFROM Player\nWHERE player_api_id IN (\n    SELECT player_api_id\n    FROM Player_Attributes\n    WHERE preferred_foot = 'left'\n)",
+  "seconds": 3.8,
+  "error": ""
+ },
+ "sonnet:182": {
+  "sql": "WITH lost AS (\n    SELECT season,\n           away_player_1, away_player_2, away_player_3, away_player_4,\n           away_player_5, away_player_6, away_player_7, away_player_8,\n           away_player_9, away_player_10, away_player_11\n    FROM Match\n    WHERE home_team_goal - away_team_goal >= 5\n),\nplayers AS (\n    SELECT season, away_player_1 AS pid FROM lost\n    UNION SELECT season, away_player_2 FROM lost\n    UNION SELECT season, away_player_3 FROM lost\n    UNION SELECT season, away_player_4 FROM lost\n    UNION SELECT season, away_player_5 FROM lost\n    UNION SELECT season, away_player_6 FROM lost\n    UNION SELECT season, away_player_7 FROM lost\n    UNION SELECT season, away_player_8 FROM lost\n    UNION SELECT season, away_player_9 FROM lost\n    UNION SELECT season, away_player_10 FROM lost\n    UNION SELECT season, away_player_11 FROM lost\n)\nSELECT l.season AS season,\n       (SELECT COUNT(DISTINCT p.pid) FROM players p WHERE p.season = l.season AND p.pid IS NOT NULL) AS num_players\nFROM (SELECT DISTINCT season FROM lost) l\nORDER BY l.season",
+  "seconds": 6.9,
+  "error": ""
+ },
+ "sonnet:186": {
+  "sql": "SELECT ROUND(AVG(COALESCE(t.total, 0)), 2)\nFROM Player p\nLEFT JOIN (\n    SELECT home_player_3 AS pid, SUM(home_team_goal) AS total\n    FROM Match\n    WHERE home_player_3 IS NOT NULL\n    GROUP BY home_player_3\n) t ON t.pid = p.player_api_id",
+  "seconds": 8.4,
+  "error": ""
+ },
+ "sonnet:188": {
+  "sql": "SELECT COUNT(DISTINCT pa.player_api_id)\nFROM Player_Attributes pa\nWHERE pa.date = (\n    SELECT MAX(p2.date)\n    FROM Player_Attributes p2\n    WHERE p2.player_api_id = pa.player_api_id\n      AND date(p2.date) <= '2015-01-01'\n)\nAND pa.preferred_foot = 'left'\nAND pa.attacking_work_rate IN ('low', 'medium')",
+  "seconds": 7.0,
+  "error": ""
+ },
+ "sonnet:192": {
+  "sql": "SELECT ta.buildUpPlaySpeedClass\nFROM Team_Attributes ta\nWHERE ta.team_api_id = (SELECT team_api_id FROM Team WHERE team_long_name = 'KSV Cercle Brugge')\n  AND ta.date <= (\n    SELECT m.date\n    FROM Match m\n    WHERE m.season = '2012/2013'\n      AND (m.home_team_api_id = ta.team_api_id OR m.away_team_api_id = ta.team_api_id)\n    ORDER BY m.date DESC\n    LIMIT 1\n  )\nORDER BY ta.date DESC\nLIMIT 1",
+  "seconds": 4.6,
+  "error": ""
+ },
+ "sonnet:203": {
+  "sql": "WITH first_month_districts AS (\n    SELECT DISTINCT d.district_id, d.A2, CAST(d.A4 AS INTEGER) AS population\n    FROM account a\n    JOIN district d ON a.district_id = d.district_id\n    WHERE strftime('%Y-%m', a.date) = (SELECT strftime('%Y-%m', MIN(date)) FROM account)\n)\nSELECT A2, population\nFROM first_month_districts\nWHERE population = (SELECT MAX(population) FROM first_month_districts)",
+  "seconds": 5.8,
+  "error": ""
+ },
+ "sonnet:204": {
+  "sql": "SELECT COUNT(*)\nFROM trans t\nWHERE (t.k_symbol IS NULL OR TRIM(t.k_symbol) = '')\n  AND EXISTS (\n    SELECT 1\n    FROM disp d\n    JOIN client c ON c.client_id = d.client_id\n    WHERE d.account_id = t.account_id\n      AND c.gender = 'M'\n      AND strftime('%Y', c.birth_date) IN ('1974', '1975', '1976')\n  )",
+  "seconds": 6.4,
+  "error": ""
+ },
+ "sonnet:215": {
+  "sql": "SELECT ROUND(\n    100.0 * SUM(CASE WHEN t.k_symbol = 'SIPO' THEN t.amount ELSE 0 END) / SUM(t.amount),\n    2\n) AS sipo_percentage\nFROM trans t\nJOIN account a ON t.account_id = a.account_id\nJOIN district d ON a.district_id = d.district_id\nWHERE d.A2 = 'Pisek'\n  AND t.type = 'VYDAJ'\n  AND t.k_symbol IS NOT NULL\n  AND TRIM(t.k_symbol) <> ''",
+  "seconds": 7.0,
+  "error": ""
+ },
+ "sonnet:216": {
+  "sql": "WITH qd AS (\n    SELECT DISTINCT cl.district_id\n    FROM client cl\n    JOIN disp d ON d.client_id = cl.client_id\n    WHERE cl.gender = 'F'\n      AND d.type = 'OWNER'\n      AND EXISTS (\n          SELECT 1\n          FROM disp d2\n          JOIN card ca ON ca.disp_id = d2.disp_id\n          WHERE d2.account_id = d.account_id\n      )\n      AND EXISTS (\n          SELECT 1\n          FROM loan l\n          WHERE l.account_id = d.account_id\n      )\n),\nranked AS (\n    SELECT di.A3 AS region,\n           di.A2 AS district_name,\n           di.A11 AS salary,\n           di.A13 AS unemp,\n           ROW_NUMBER() OVER (\n               PARTITION BY di.A3\n               ORDER BY CAST(di.A4 AS INTEGER) DESC, di.A2 ASC\n           ) AS rn\n    FROM qd\n    JOIN district di ON di.district_id = qd.district_id\n)\nSELECT region,\n       ROUND(AVG(salary), 2) AS avg_salary,\n       ROUND(AVG(unemp), 2) AS avg_unemployment_rate_1996,\n       MAX(CASE WHEN rn = 1 THEN district_name END) AS most_populous_district\nFROM ranked\nGROUP BY region",
+  "seconds": 10.3,
+  "error": ""
+ },
+ "sonnet:217": {
+  "sql": "WITH top3 AS (\n    SELECT A2, A16, CAST(A4 AS INTEGER) AS pop\n    FROM district\n    WHERE A3 = 'central Bohemia'\n    ORDER BY CAST(A4 AS INTEGER) DESC, A2 ASC\n    LIMIT 3\n),\noverall AS (\n    SELECT AVG(A16) AS avg_all FROM district\n),\ntop_avg AS (\n    SELECT AVG(A16) AS avg_top FROM top3\n)\nSELECT\n    t.A2 AS district_name,\n    t.A16 AS crimes_1996,\n    ROUND(ta.avg_top, 2) AS avg_crimes_top3,\n    ROUND(o.avg_all, 2) AS avg_crimes_all_districts,\n    ROUND(ta.avg_top - o.avg_all, 2) AS difference\nFROM top3 t\nCROSS JOIN overall o\nCROSS JOIN top_avg ta\nORDER BY t.pop DESC, t.A2 ASC",
+  "seconds": 9.7,
+  "error": ""
+ },
+ "sonnet:225": {
+  "sql": "WITH loan_agg AS (\n    SELECT account_id,\n           COUNT(*) AS loan_count,\n           SUM(amount) AS total_borrowed\n    FROM loan\n    GROUP BY account_id\n),\nbase AS (\n    SELECT c.client_id,\n           c.gender,\n           c.birth_date,\n           cd.type AS card_type,\n           CAST(strftime('%Y', cd.issued) AS INTEGER) - CAST(strftime('%Y', c.birth_date) AS INTEGER) AS age_at_issue,\n           COALESCE(la.loan_count, 0) AS num_loans,\n           COALESCE(la.total_borrowed, 0) AS total_amount_borrowed,\n           d.A2 AS district_name,\n           d.A11 AS district_avg_salary\n    FROM card cd\n    JOIN disp dp ON cd.disp_id = dp.disp_id\n    JOIN client c ON dp.client_id = c.client_id\n    LEFT JOIN loan_agg la ON dp.account_id = la.account_id\n    LEFT JOIN district d ON c.district_id = d.district_id\n    WHERE strftime('%Y', cd.issued) = '1994'\n)\nSELECT client_id,\n       gender,\n       birth_date,\n       card_type,\n       age_at_issue,\n       num_loans,\n       total_amount_borrowed,\n       CASE\n           WHEN num_loans >= 1 AND age_at_issue < 30 THEN 'Young borrower'\n           WHEN num_loans >= 1 AND age_at_issue >= 30 THEN 'Mature borrower'\n           ELSE 'Non-borrower'\n       END AS borrower_classification,\n       district_name,\n       district_avg_salary,\n       RANK() OVER (PARTITION BY gender ORDER BY age_at_issue) AS age_rank_within_gender\nFROM base\nORDER BY client_id",
+  "seconds": 9.9,
+  "error": ""
+ },
+ "sonnet:230": {
+  "sql": "WITH female_loans AS (\n    SELECT l.loan_id, l.account_id, l.amount, l.duration, l.payments, l.status,\n           c.client_id, c.birth_date,\n           RANK() OVER (ORDER BY l.amount DESC) AS rnk\n    FROM loan l\n    JOIN disp d ON d.account_id = l.account_id AND d.type = 'OWNER'\n    JOIN client c ON c.client_id = d.client_id\n    WHERE c.gender = 'F'\n),\ntop_loans AS (\n    SELECT * FROM female_loans WHERE rnk <= 3\n),\ntrans_summary AS (\n    SELECT account_id,\n           COUNT(*) AS trans_count,\n           SUM(CASE WHEN type = 'PRIJEM' THEN amount ELSE 0 END) AS total_deposits\n    FROM trans\n    GROUP BY account_id\n),\nregion_loans AS (\n    SELECT dis.A3 AS region, COUNT(*) AS loans_in_region\n    FROM loan l\n    JOIN account a ON a.account_id = l.account_id\n    JOIN district dis ON dis.district_id = a.district_id\n    GROUP BY dis.A3\n),\nregion_salary AS (\n    SELECT A3 AS region, ROUND(AVG(A11), 2) AS avg_salary\n    FROM district\n    GROUP BY A3\n)\nSELECT\n    t.client_id,\n    t.amount AS loan_amount,\n    t.duration AS duration_months,\n    ROUND(t.payments * t.duration, 2) AS total_payments,\n    ROUND(t.payments * t.duration - t.amount, 2) AS interest_paid,\n    t.status AS loan_status,\n    dis.A2 AS district,\n    dis.A3 AS region,\n    COALESCE(ts.trans_count, 0) AS transaction_count,\n    ROUND(COALESCE(ts.total_deposits, 0), 2) AS total_deposits,\n    CASE\n        WHEN COALESCE(ts.total_deposits, 0) > 2 * t.amount THEN 'High Income'\n        WHEN COALESCE(ts.total_deposits, 0) > t.amount THEN 'Medium Income'\n        ELSE 'Low Income'\n    END AS income_category,\n    rl.loans_in_region,\n    rs.avg_salary AS region_avg_salary,\n    CAST(strftime('%Y', '2026-10-09') AS INTEGER) - CAST(strftime('%Y', t.birth_date) AS INTEGER)\n      - CASE WHEN strftime('%m-%d', '2026-10-09') < strftime('%m-%d', t.birth_date) THEN 1 ELSE 0 END AS age\nFROM top_loans t\nJOIN account a ON a.account_id = t.account_id\nJOIN district dis ON dis.district_id = a.district_id\nLEFT JOIN trans_summary ts ON ts.account_id = t.account_id\nJOIN region_loans rl ON rl.region = dis.A3\nJOIN region_salary rs ON rs.region = dis.A3\nORDER BY t.amount DESC",
+  "seconds": 10.3,
+  "error": ""
+ },
+ "sonnet:234": {
+  "sql": "WITH tabor AS (\n    SELECT a.account_id, a.date AS open_date\n    FROM account a\n    JOIN district d ON d.district_id = a.district_id\n    WHERE d.A2 = 'Tabor'\n      AND a.date <= '1996-12-31'\n),\nowner AS (\n    SELECT dp.account_id, c.gender, c.birth_date\n    FROM disp dp\n    JOIN client c ON c.client_id = dp.client_id\n    WHERE dp.type = 'OWNER'\n),\ncards AS (\n    SELECT dp.account_id, COUNT(*) AS n_cards\n    FROM card cd\n    JOIN disp dp ON dp.disp_id = cd.disp_id\n    WHERE cd.issued <= '1996-12-31'\n    GROUP BY dp.account_id\n),\nloans AS (\n    SELECT account_id,\n           COUNT(*) AS n_loans,\n           MAX(CASE WHEN status = 'B' THEN 1 ELSE 0 END) AS has_b,\n           MAX(CASE WHEN status IN ('C','D') THEN 1 ELSE 0 END) AS has_cd\n    FROM loan\n    WHERE date <= '1996-12-31'\n    GROUP BY account_id\n),\ntx AS (\n    SELECT account_id,\n           COUNT(*) AS n_tx,\n           SUM(CASE WHEN type = 'PRIJEM' THEN amount ELSE 0 END) AS money_in,\n           SUM(CASE WHEN type IN ('VYDAJ','VYBER') OR operation = 'VYBER' THEN amount ELSE 0 END) AS money_out,\n           MAX(balance) AS peak_balance\n    FROM trans\n    WHERE date >= '1997-01-01' AND date <= '1997-12-31'\n    GROUP BY account_id\n),\nprofile AS (\n    SELECT t.account_id,\n           t.open_date,\n           o.gender,\n           CAST(strftime('%Y', '1996-12-31') AS INTEGER) - CAST(strftime('%Y', o.birth_date) AS INTEGER)\n             - (CASE WHEN strftime('%m-%d', o.birth_date) > '12-31' THEN 1 ELSE 0 END) AS age,\n           COALESCE(cards.n_cards, 0) AS n_cards,\n           COALESCE(loans.n_loans, 0) AS n_loans,\n           CASE\n               WHEN loans.n_loans IS NULL THEN 'no loan'\n               WHEN loans.has_b = 1 THEN 'defaulted'\n               WHEN loans.has_cd = 1 THEN 'repaying'\n               ELSE 'paid off'\n           END AS loan_standing,\n           COALESCE(tx.n_tx, 0) AS n_tx,\n           COALESCE(tx.money_in, 0) AS money_in,\n           COALESCE(tx.money_out, 0) AS money_out,\n           COALESCE(tx.peak_balance, 0) AS peak_balance\n    FROM tabor t\n    LEFT JOIN owner o ON o.account_id = t.account_id\n    LEFT JOIN cards ON cards.account_id = t.account_id\n    LEFT JOIN loans ON loans.account_id = t.account_id\n    LEFT JOIN tx ON tx.account_id = t.account_id\n)\nSELECT account_id,\n       open_date,\n       gender,\n       age,\n       n_cards,\n       n_loans,\n       loan_standing,\n       n_tx,\n       money_in,\n       money_out,\n       peak_balance,\n       RANK() OVER (ORDER BY peak_balance DESC) AS peak_balance_rank\nFROM profile\nORDER BY peak_balance_rank ASC, account_id ASC",
+  "seconds": 13.0,
+  "error": ""
+ },
+ "sonnet:236": {
+  "sql": "SELECT ROUND(AVG(d.A11), 2)\nFROM district d\nWHERE d.district_id IN (\n    SELECT a.district_id\n    FROM client c\n    JOIN disp dp ON c.client_id = dp.client_id\n    JOIN account a ON dp.account_id = a.account_id\n    WHERE c.gender = 'F'\n      AND c.birth_date < '1930-01-01'\n)",
+  "seconds": 5.7,
+  "error": ""
+ },
+ "sonnet:245": {
+  "sql": "SELECT r.year,\n       ((2 * SUM(res.milliseconds) + 10 * COUNT(res.milliseconds)) / (20 * COUNT(res.milliseconds))) / 100.0 AS mean_winner_time_seconds\nFROM results res\nJOIN races r ON r.raceId = res.raceId\nWHERE res.positionOrder = 1\n  AND res.milliseconds IS NOT NULL\n  AND r.year < 1975\nGROUP BY r.year\nORDER BY r.year",
+  "seconds": 7.6,
+  "error": ""
+ },
+ "haiku:45": {
+  "sql": "SELECT s.Street, s.City, s.Zip, s.State\nFROM satscores AS sat\nJOIN schools AS s\n    ON sat.cds = s.CDSCode\nWHERE sat.NumTstTakr >= 700\n  AND sat.NumGE1500 IS NOT NULL\nORDER BY CAST(sat.NumGE1500 AS REAL) / sat.NumTstTakr ASC,\n         sat.cds ASC\nLIMIT 1",
+  "seconds": 6.1,
+  "error": ""
+ },
+ "haiku:79": {
+  "sql": "SELECT COUNT(*)\nFROM cards\nWHERE setCode IN (\n    SELECT s.code\n    FROM sets s\n    WHERE s.releaseDate BETWEEN '2017-01-01' AND '2017-12-31'\n      AND s.code IN (\n          SELECT st.setCode\n          FROM set_translations st\n          WHERE st.language <> 'English'\n            AND st.translation IS NOT NULL\n      )\n)",
+  "seconds": 6.0,
+  "error": ""
+ },
+ "haiku:81": {
+  "sql": "WITH artist_counts AS (\n    SELECT artist, COUNT(*) AS card_count\n    FROM cards\n    WHERE borderColor = 'black'\n      AND availability LIKE '%arena%'\n      AND CAST(power AS INTEGER) >= 10\n      AND artist IS NOT NULL\n    GROUP BY artist\n)\nSELECT artist, card_count\nFROM artist_counts\nWHERE card_count = (SELECT MAX(card_count) FROM artist_counts)",
+  "seconds": 6.4,
+  "error": ""
+ },
+ "haiku:83": {
+  "sql": "SELECT\n    s.type AS expansion_type,\n    SUM(CASE\n            WHEN EXISTS (\n                SELECT 1\n                FROM set_translations st\n                WHERE st.setCode = s.code\n                  AND st.language = 'Japanese'\n            ) THEN 1\n            ELSE 0\n        END) AS japanese_set_count\nFROM sets s\nGROUP BY s.type\nORDER BY s.type",
+  "seconds": 6.8,
+  "error": ""
+ },
+ "haiku:99": {
+  "sql": "SELECT DISTINCT s.name, s.releaseDate\nFROM cards c\nJOIN sets s ON c.setCode = s.code\nWHERE c.name = 'Tarmogoyf'\n  AND c.isReprint = 1\n  AND c.frameVersion GLOB '[0-9][0-9][0-9][0-9]'\n  AND CAST(substr(s.releaseDate, 1, 4) AS INTEGER) - CAST(c.frameVersion AS INTEGER) >= 10",
+  "seconds": 8.2,
+  "error": ""
+ },
+ "haiku:107": {
+  "sql": "WITH boros_jp AS (\n    SELECT DISTINCT fd.name AS japanese_name,\n                    c.type  AS english_type\n    FROM cards c\n    JOIN foreign_data fd ON fd.uuid = c.uuid\n    WHERE c.watermark = 'boros'\n      AND fd.language = 'Japanese'\n),\njp_printings AS (\n    SELECT DISTINCT fd.name AS japanese_name,\n                    c.type  AS english_type,\n                    c.uuid  AS uuid\n    FROM cards c\n    JOIN foreign_data fd ON fd.uuid = c.uuid\n    WHERE fd.language = 'Japanese'\n)\nSELECT b.japanese_name,\n       b.english_type,\n       COUNT(r.id) AS ruling_total\nFROM boros_jp b\nLEFT JOIN jp_printings p\n       ON p.japanese_name = b.japanese_name\n      AND p.english_type  = b.english_type\nLEFT JOIN rulings r\n       ON r.uuid = p.uuid\nGROUP BY b.japanese_name, b.english_type",
+  "seconds": 10.5,
+  "error": ""
+ },
+ "haiku:131": {
+  "sql": "SELECT ROUND(AVG(u.Reputation))\nFROM posts p\nJOIN users u ON p.OwnerUserId = u.Id\nWHERE p.Tags LIKE '%<r>%'\n  AND p.Score < 20",
+  "seconds": 4.8,
+  "error": ""
+ },
+ "haiku:133": {
+  "sql": "SELECT SUM(Reputation)\nFROM users\nWHERE Id IN (\n    SELECT OwnerUserId\n    FROM posts\n    WHERE Score = 10\n      AND Tags LIKE '%<r>%'\n)",
+  "seconds": 5.4,
+  "error": ""
+ },
+ "haiku:134": {
+  "sql": "SELECT SUM(u.Reputation) AS TotalReputation\nFROM users AS u\nWHERE u.Id IN (\n    SELECT p.OwnerUserId\n    FROM posts AS p\n    WHERE p.Tags LIKE '%<r>%'\n      AND p.LasActivityDate >= '2014-08-27'\n      AND p.LasActivityDate < '2014-08-28'\n)",
+  "seconds": 6.5,
+  "error": ""
+ },
+ "haiku:151": {
+  "sql": "SELECT ROUND(\n    (SUM(CASE WHEN Date LIKE '2013%' THEN Consumption ELSE 0 END)\n   - SUM(CASE WHEN Date LIKE '2012%' THEN Consumption ELSE 0 END)) * 1.0\n   / SUM(CASE WHEN Date LIKE '2012%' THEN Consumption ELSE 0 END),\n    4) AS relative_change\nFROM yearmonth\nWHERE CustomerID = (\n    SELECT CustomerID\n    FROM transactions_1k\n    WHERE Date = '2012-08-25' AND Price = 634.8\n    LIMIT 1\n)",
+  "seconds": 5.5,
+  "error": ""
+ },
+ "haiku:157": {
+  "sql": "SELECT\n    ROUND(AVG(CASE WHEN c.Currency = 'EUR' THEN q.total_consumption END), 2) AS EUR_avg_quarterly_consumption,\n    ROUND(AVG(CASE WHEN c.Currency = 'CZK' THEN q.total_consumption END), 2) AS CZK_avg_quarterly_consumption\nFROM (\n    SELECT CustomerID, SUM(Consumption) AS total_consumption\n    FROM yearmonth\n    WHERE Date IN ('201304', '201305', '201306')\n    GROUP BY CustomerID\n) AS q\nJOIN customers AS c\n    ON c.CustomerID = q.CustomerID",
+  "seconds": 6.2,
+  "error": ""
+ },
+ "haiku:173": {
+  "sql": "SELECT ROUND(100.0 * COUNT(DISTINCT CASE WHEN LOWER(pa.defensive_work_rate) = 'high' THEN p.player_api_id END)\n             / COUNT(DISTINCT p.player_api_id), 2)\nFROM Player AS p\nJOIN Player_Attributes AS pa\n  ON pa.player_api_id = p.player_api_id\nWHERE SUBSTR(p.birthday, 1, 4) >= '1991'\n  AND LOWER(pa.defensive_work_rate) IN ('low', 'medium', 'high')",
+  "seconds": 6.0,
+  "error": ""
+ },
+ "haiku:184": {
+  "sql": "WITH italy_matches AS (\n    SELECT m.*\n    FROM Match m\n    JOIN Country c ON m.country_id = c.id\n    WHERE c.name = 'Italy'\n      AND m.season IN ('2008/2009', '2015/2016')\n),\nlineup AS (\n    SELECT season, home_player_1 AS pid FROM italy_matches\n    UNION ALL SELECT season, home_player_2 FROM italy_matches\n    UNION ALL SELECT season, home_player_3 FROM italy_matches\n    UNION ALL SELECT season, home_player_4 FROM italy_matches\n    UNION ALL SELECT season, home_player_5 FROM italy_matches\n    UNION ALL SELECT season, home_player_6 FROM italy_matches\n    UNION ALL SELECT season, home_player_7 FROM italy_matches\n    UNION ALL SELECT season, home_player_8 FROM italy_matches\n    UNION ALL SELECT season, home_player_9 FROM italy_matches\n    UNION ALL SELECT season, home_player_10 FROM italy_matches\n    UNION ALL SELECT season, home_player_11 FROM italy_matches\n    UNION ALL SELECT season, away_player_1 FROM italy_matches\n    UNION ALL SELECT season, away_player_2 FROM italy_matches\n    UNION ALL SELECT season, away_player_3 FROM italy_matches\n    UNION ALL SELECT season, away_player_4 FROM italy_matches\n    UNION ALL SELECT season, away_player_5 FROM italy_matches\n    UNION ALL SELECT season, away_player_6 FROM italy_matches\n    UNION ALL SELECT season, away_player_7 FROM italy_matches\n    UNION ALL SELECT season, away_player_8 FROM italy_matches\n    UNION ALL SELECT season, away_player_9 FROM italy_matches\n    UNION ALL SELECT season, away_player_10 FROM italy_matches\n    UNION ALL SELECT season, away_player_11 FROM italy_matches\n),\nseason_players AS (\n    SELECT DISTINCT season, pid\n    FROM lineup\n    WHERE pid IS NOT NULL\n)\nSELECT\n    sp.season AS season,\n    COUNT(sp.pid) AS player_count,\n    ROUND(AVG(p.height), 2) AS avg_height\nFROM season_players sp\nLEFT JOIN Player p ON p.player_api_id = sp.pid\nGROUP BY sp.season",
+  "seconds": 11.6,
+  "error": ""
+ },
+ "haiku:188": {
+  "sql": "SELECT COUNT(DISTINCT player_api_id) AS player_count\nFROM Player_Attributes\nWHERE date LIKE '2015-01-01%'\n  AND preferred_foot = 'left'\n  AND attacking_work_rate IN ('low', 'medium')",
+  "seconds": 5.6,
+  "error": ""
+ },
+ "haiku:190": {
+  "sql": "SELECT p.player_name,\n       COUNT(m.id) AS matches_played\nFROM Player p\nJOIN Match m\n  ON m.season = '2015/2016'\n AND p.player_api_id IN (\n       m.home_player_1, m.home_player_2, m.home_player_3, m.home_player_4,\n       m.home_player_5, m.home_player_6, m.home_player_7, m.home_player_8,\n       m.home_player_9, m.home_player_10, m.home_player_11,\n       m.away_player_1, m.away_player_2, m.away_player_3, m.away_player_4,\n       m.away_player_5, m.away_player_6, m.away_player_7, m.away_player_8,\n       m.away_player_9, m.away_player_10, m.away_player_11\n     )\nWHERE p.player_name LIKE 'Aaron%'\n  AND CAST(strftime('%Y', p.birthday) AS INTEGER) > 1990\nGROUP BY p.player_api_id, p.player_name\nORDER BY p.player_name",
+  "seconds": 8.3,
+  "error": ""
+ },
+ "haiku:198": {
+  "sql": "SELECT a.account_id, a.frequency\nFROM account AS a\nJOIN district AS d ON a.district_id = d.district_id\nWHERE LOWER(d.A3) = 'east bohemia'\n  AND a.date BETWEEN '1995-01-01' AND '2000-12-31'",
+  "seconds": 5.9,
+  "error": ""
+ },
+ "haiku:216": {
+  "sql": "WITH qualifying AS (\n    SELECT DISTINCT c.client_id, c.district_id\n    FROM client c\n    JOIN disp d ON d.client_id = c.client_id\n    WHERE c.gender = 'F'\n      AND d.type = 'OWNER'\n      AND EXISTS (SELECT 1 FROM card cd WHERE cd.disp_id = d.disp_id)\n      AND EXISTS (SELECT 1 FROM loan l WHERE l.account_id = d.account_id)\n),\nregional AS (\n    SELECT dist.district_id, dist.A2, dist.A3 AS region, dist.A4, dist.A11, dist.A13, q.client_id\n    FROM qualifying q\n    JOIN district dist ON dist.district_id = q.district_id\n),\ntop_district AS (\n    SELECT region, A2 AS district_name\n    FROM (\n        SELECT region, A2,\n               ROW_NUMBER() OVER (\n                   PARTITION BY region\n                   ORDER BY CAST(A4 AS INTEGER) DESC, A2 ASC\n               ) AS rn\n        FROM (SELECT DISTINCT district_id, A2, region, A4 FROM regional)\n    )\n    WHERE rn = 1\n)\nSELECT r.region,\n       ROUND(AVG(r.A11), 2) AS avg_district_salary,\n       ROUND(AVG(r.A13), 2) AS avg_unemployment_rate_1996,\n       t.district_name AS most_populous_district\nFROM regional r\nJOIN top_district t ON t.region = r.region\nGROUP BY r.region, t.district_name",
+  "seconds": 13.3,
+  "error": ""
+ },
+ "haiku:232": {
+  "sql": "WITH qualifying AS (\n    SELECT a.district_id,\n           COUNT(*) AS acct_count\n    FROM account a\n    JOIN district d ON a.district_id = d.district_id\n    WHERE a.frequency = 'POPLATEK MESICNE'\n      AND a.date >= '1997-01-01'\n      AND a.date <  '1998-01-01'\n      AND CAST(d.A4 AS INTEGER) >= 100000\n    GROUP BY a.district_id\n)\nSELECT SUM(q.acct_count)          AS total_monthly_accounts_1997,\n       COUNT(*)                   AS district_count,\n       ROUND(AVG(d.A11), 2)       AS avg_salary\nFROM qualifying q\nJOIN district d ON d.district_id = q.district_id",
+  "seconds": 7.2,
+  "error": ""
+ },
+ "haiku:238": {
+  "sql": "SELECT ROUND(AVG(d.A11), 2) AS avg_district_salary\nFROM loan AS l\nINNER JOIN account AS a ON l.account_id = a.account_id\nINNER JOIN district AS d ON a.district_id = d.district_id\nWHERE l.amount < 100000\n  AND l.status = 'C'",
+  "seconds": 5.8,
+  "error": ""
+ },
+ "haiku:241": {
+  "sql": "SELECT ROUND(\n    100.0 * SUM(CASE WHEN r.position IS NULL OR r.position <> 1 THEN 1 ELSE 0 END) / COUNT(*),\n    2\n) AS non_victory_percentage\nFROM results r\nJOIN races ra ON r.raceId = ra.raceId\nJOIN drivers d ON r.driverId = d.driverId\nWHERE d.forename = 'Lewis'\n  AND d.surname = 'Hamilton'\n  AND ra.year >= 2010",
+  "seconds": 6.2,
+  "error": ""
+ },
+ "haiku:259": {
+  "sql": "SELECT forename,\n       surname,\n       printf('%02d:%02d:%02d.%03d',\n              t / 3600000,\n              (t % 3600000) / 60000,\n              (t % 60000) / 1000,\n              t % 1000) AS local_finish_time,\n       url\nFROM (\n    SELECT d.forename,\n           d.surname,\n           d.url,\n           (((CAST(substr(r.time, 1, 2) AS INTEGER) * 3600\n            + CAST(substr(r.time, 4, 2) AS INTEGER) * 60\n            + CAST(substr(r.time, 7, 2) AS INTEGER)) * 1000\n            + res.milliseconds\n            + 4 * 3600 * 1000) % 86400000) AS t\n    FROM races r\n    JOIN results res ON res.raceId = r.raceId\n    JOIN drivers d ON d.driverId = res.driverId\n    WHERE r.year = 2017\n      AND r.name = 'Azerbaijan Grand Prix'\n      AND res.positionOrder = 1\n)",
+  "seconds": 14.3,
+  "error": ""
+ },
+ "haiku:265": {
+  "sql": "SELECT COUNT(*)\nFROM qualifying q\nJOIN drivers d ON q.driverId = d.driverId\nWHERE q.q1 GLOB '[0-9]:[0-9][0-9].[0-9][0-9][0-9]'\n  AND q.q1 > '2:00.000'\n  AND (d.code IS NULL OR d.code = '')\n  AND d.forename IN (\n        SELECT forename\n        FROM drivers\n        GROUP BY forename\n        HAVING COUNT(*) > 1\n      )",
+  "seconds": 9.6,
+  "error": ""
+ },
+ "haiku:287": {
+  "sql": "SELECT DISTINCT d.code\nFROM qualifying q\nJOIN races r ON q.raceId = r.raceId\nJOIN drivers d ON q.driverId = d.driverId\nWHERE r.year = 2017\n  AND r.name = 'Italian Grand Prix'\n  AND q.q3 IS NOT NULL\n  AND TRIM(q.q3) <> ''\nORDER BY d.code",
+  "seconds": 6.4,
+  "error": ""
+ },
+ "haiku:313": {
+  "sql": "WITH member_attendance AS (\n    SELECT\n        m.member_id,\n        CASE\n            WHEN m.position IN ('President', 'Vice President', 'Secretary', 'Treasurer') THEN 'officer'\n            ELSE 'other'\n        END AS grp,\n        COUNT(a.link_to_event) AS events_attended\n    FROM member m\n    LEFT JOIN attendance a ON a.link_to_member = m.member_id\n    GROUP BY m.member_id, grp\n)\nSELECT\n    ROUND(AVG(CASE WHEN grp = 'officer' THEN events_attended END), 2) AS avg_events_per_officer,\n    ROUND(AVG(CASE WHEN grp = 'other' THEN events_attended END), 2) AS avg_events_per_other_student\nFROM member_attendance",
+  "seconds": 8.0,
+  "error": ""
+ },
+ "haiku:316": {
+  "sql": "SELECT\n    SUM(CASE WHEN mj.college = 'College of Humanities and Social Sciences' THEN 1 ELSE 0 END) AS humanities_and_social_sciences_majors,\n    SUM(CASE WHEN mj.college = 'College of Humanities and Social Sciences' THEN 0 ELSE 1 END) AS other_majors\nFROM member AS m\nLEFT JOIN major AS mj\n    ON m.link_to_major = mj.major_id",
+  "seconds": 6.3,
+  "error": ""
+ },
+ "haiku:341": {
+  "sql": "SELECT ROUND(\n    100.0 * SUM(CASE WHEN p.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) / COUNT(*),\n    2\n) AS marvel_female_percentage\nFROM superhero s\nJOIN gender g ON s.gender_id = g.id\nLEFT JOIN publisher p ON s.publisher_id = p.id\nWHERE g.gender = 'Female'",
+  "seconds": 5.6,
+  "error": ""
+ },
+ "haiku:347": {
+  "sql": "WITH power_counts AS (\n    SELECT sp.power_name, COUNT(*) AS cnt\n    FROM superhero s\n    JOIN publisher p ON s.publisher_id = p.id\n    JOIN hero_power hp ON hp.hero_id = s.id\n    JOIN superpower sp ON sp.id = hp.power_id\n    WHERE p.publisher_name = 'Marvel Comics'\n      AND s.full_name IS NOT NULL\n      AND TRIM(s.full_name) NOT IN ('', '-')\n    GROUP BY sp.power_name\n)\nSELECT power_name, cnt\nFROM power_counts\nWHERE cnt = (SELECT MAX(cnt) FROM power_counts)",
+  "seconds": 6.6,
+  "error": ""
+ },
+ "haiku:394": {
+  "sql": "SELECT COUNT(DISTINCT e.ID) AS patient_count\nFROM Examination e\nWHERE e.Diagnosis = 'MCTD'\n  AND e.ID NOT IN (\n      SELECT ID FROM Examination\n      WHERE Diagnosis IS NULL OR Diagnosis <> 'MCTD'\n  )\n  AND e.ID IN (\n      SELECT ID FROM Laboratory\n      WHERE PLT BETWEEN 100 AND 400\n  )\n  AND e.ID IN (\n      SELECT ID FROM Laboratory\n      WHERE CAST(RNP AS REAL) > 5\n  )",
+  "seconds": 10.9,
+  "error": ""
+ },
+ "haiku:419": {
+  "sql": "SELECT AVG(HCT)\nFROM Laboratory\nWHERE Date LIKE '1991%'\n  AND HCT IS NOT NULL\n  AND CAST(\n        REPLACE(REPLACE(REPLACE(REPLACE(TRIM(`U-PRO`), '>', ''), '=', ''), '\u2265', ''), ' ', '')\n        AS REAL) >= 300",
+  "seconds": 8.6,
+  "error": ""
+ },
+ "haiku:420": {
+  "sql": "SELECT\n    COUNT(DISTINCT CASE WHEN p.Admission = '+' THEN p.ID END) AS admitted,\n    COUNT(DISTINCT CASE WHEN p.Admission = '-' THEN p.ID END) AS outpatient\nFROM Patient p\nJOIN Laboratory l ON p.ID = l.ID\nWHERE p.Diagnosis = 'SLE'\n  AND CAST(l.`U-PRO` AS REAL) >= 30",
+  "seconds": 8.3,
+  "error": ""
+ },
+ "haiku:426": {
+  "sql": "SELECT MAX(RNP)\nFROM Laboratory\nWHERE CRE < 1.5",
+  "seconds": 6.8,
+  "error": ""
+ },
+ "haiku:449": {
+  "sql": "SELECT p.ID, p.SEX, p.Birthday\nFROM Patient p\nWHERE EXISTS (\n        SELECT 1\n        FROM Laboratory l\n        WHERE l.ID = p.ID\n          AND l.LDH >= 500\n      )\n  AND EXISTS (\n        SELECT 1\n        FROM Laboratory l\n        WHERE l.ID = p.ID\n          AND (\n                CASE\n                    WHEN l.`U-PRO` LIKE '>=%'\n                        THEN CAST(TRIM(SUBSTR(l.`U-PRO`, 3)) AS INTEGER)\n                    WHEN l.`U-PRO` LIKE '%(%)%'\n                        THEN CAST(SUBSTR(l.`U-PRO`,\n                                         INSTR(l.`U-PRO`, '(') + 1,\n                                         INSTR(l.`U-PRO`, ')') - INSTR(l.`U-PRO`, '(') - 1) AS INTEGER)\n                    ELSE NULL\n                END\n              ) >= 100\n      )\nORDER BY p.ID",
+  "seconds": 10.2,
+  "error": ""
+ },
+ "haiku:451": {
+  "sql": "SELECT COUNT(*) AS num_female_admitted_patients\nFROM Patient\nWHERE SEX = 'F'\n  AND Admission = '+'\n  AND \"First Date\" BETWEEN '1998-01-01' AND '1998-12-31'",
+  "seconds": 5.1,
+  "error": ""
+ },
+ "haiku:452": {
+  "sql": "WITH qualifying AS (\n    SELECT e.ID, e.`Examination Date`, e.Symptoms\n    FROM Examination e\n    WHERE e.Diagnosis LIKE '%SLE%'\n      AND e.Diagnosis NOT LIKE '%SLE susp%'\n      AND e.Symptoms IS NOT NULL\n      AND TRIM(e.Symptoms) <> ''\n)\nSELECT q.Symptoms, p.Diagnosis\nFROM qualifying q\nJOIN Patient p ON p.ID = q.ID\nORDER BY p.Birthday DESC, p.ID ASC, q.`Examination Date` DESC\nLIMIT 1",
+  "seconds": 7.2,
+  "error": ""
+ },
+ "haiku:458": {
+  "sql": "SELECT SEX, COUNT(*) AS patient_count\nFROM Patient\nWHERE ID IN (SELECT ID FROM Laboratory)\nGROUP BY SEX",
+  "seconds": 4.8,
+  "error": ""
+ },
+ "haiku:476": {
+  "sql": "SELECT COUNT(a.atom_id)\nFROM atom AS a\nWHERE a.molecule_id IN (\n    SELECT b.molecule_id\n    FROM bond AS b\n    WHERE b.bond_type = '#'\n)\nAND a.molecule_id IN (\n    SELECT a2.molecule_id\n    FROM atom AS a2\n    WHERE LOWER(a2.element) IN ('p', 'br')\n)",
+  "seconds": 4.9,
+  "error": ""
+ },
+ "haiku:479": {
+  "sql": "WITH molecule_saturation AS (\n    SELECT\n        m.molecule_id,\n        m.label,\n        CASE\n            WHEN NOT EXISTS (\n                SELECT 1\n                FROM bond b\n                WHERE b.molecule_id = m.molecule_id\n                  AND b.bond_type <> '-'\n            ) THEN 1\n            ELSE 0\n        END AS all_single_bonds\n    FROM molecule m\n)\nSELECT\n    SUM(CASE\n            WHEN all_single_bonds = 1 AND label = '+' THEN 1\n            WHEN all_single_bonds = 1 AND label = '-' THEN -1\n            ELSE 0\n        END) AS all_single_bond_difference,\n    SUM(CASE\n            WHEN all_single_bonds = 0 AND label = '+' THEN 1\n            WHEN all_single_bonds = 0 AND label = '-' THEN -1\n            ELSE 0\n        END) AS other_bond_difference\nFROM molecule_saturation",
+  "seconds": 8.2,
+  "error": ""
+ },
+ "haiku:483": {
+  "sql": "SELECT b.bond_type, COUNT(DISTINCT b.bond_id) AS bond_count\nFROM bond b\nJOIN molecule m ON b.molecule_id = m.molecule_id\nJOIN connected c ON c.bond_id = b.bond_id\nJOIN atom a1 ON c.atom_id = a1.atom_id\nJOIN atom a2 ON c.atom_id2 = a2.atom_id\nWHERE m.label = '+'\n  AND a1.element = 'c'\n  AND a2.element = 'c'\nGROUP BY b.bond_type",
+  "seconds": 6.3,
+  "error": ""
+ },
+ "haiku:486": {
+  "sql": "SELECT DISTINCT b.bond_id, b.molecule_id\nFROM bond b\nJOIN molecule m ON b.molecule_id = m.molecule_id\nJOIN connected c ON c.bond_id = b.bond_id\nJOIN atom a ON a.atom_id = c.atom_id\nWHERE m.label = '+'\n  AND a.element IN (\n      SELECT a2.element\n      FROM atom a2\n      GROUP BY a2.element\n      HAVING COUNT(DISTINCT a2.molecule_id) = 1\n  )",
+  "seconds": 7.3,
+  "error": ""
+ },
+ "haiku:492": {
+  "sql": "SELECT COUNT(DISTINCT b.bond_id) AS hydrogen_bond_count\nFROM bond AS b\nJOIN connected AS c ON c.bond_id = b.bond_id\nJOIN atom AS a1 ON a1.atom_id = c.atom_id\nJOIN atom AS a2 ON a2.atom_id = c.atom_id2\nWHERE b.molecule_id = (\n        SELECT molecule_id\n        FROM atom\n        WHERE LOWER(element) = 'y'\n        LIMIT 1\n      )\n  AND (LOWER(a1.element) = 'h' OR LOWER(a2.element) = 'h')",
+  "seconds": 6.8,
+  "error": ""
+ }
+}

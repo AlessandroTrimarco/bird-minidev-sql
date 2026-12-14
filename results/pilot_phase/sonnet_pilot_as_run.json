@@ -1,0 +1,232 @@
+{
+ "run": "sonnet",
+ "ids": "pilot",
+ "n": 50,
+ "ablation": [
+  {
+   "stage": "A",
+   "label": "Fixed official prompt (baseline reproduction)",
+   "n": 50,
+   "ex": 78.0,
+   "simple": {
+    "n": 1,
+    "ex": 100.0
+   },
+   "moderate": {
+    "n": 5,
+    "ex": 80.0
+   },
+   "challenging": {
+    "n": 44,
+    "ex": 77.27
+   },
+   "official_ex": 76.0,
+   "official_soft_f1": 74.4
+  },
+  {
+   "stage": "B",
+   "label": "+ schema linking (enriched prompt, 1 call)",
+   "n": 50,
+   "ex": 84.0,
+   "simple": {
+    "n": 1,
+    "ex": 100.0
+   },
+   "moderate": {
+    "n": 5,
+    "ex": 80.0
+   },
+   "challenging": {
+    "n": 44,
+    "ex": 84.09
+   },
+   "official_ex": 80.0
+  },
+  {
+   "stage": "B_final",
+   "label": "+ execution check and one repair round",
+   "n": 50,
+   "ex": 88.0,
+   "simple": {
+    "n": 1,
+    "ex": 100.0
+   },
+   "moderate": {
+    "n": 5,
+    "ex": 100.0
+   },
+   "challenging": {
+    "n": 44,
+    "ex": 86.36
+   },
+   "official_ex": 84.0
+  },
+  {
+   "stage": "vote",
+   "label": "+ second candidate and vote by result (no escalation)",
+   "n": 50,
+   "ex": 88.0,
+   "simple": {
+    "n": 1,
+    "ex": 100.0
+   },
+   "moderate": {
+    "n": 5,
+    "ex": 100.0
+   },
+   "challenging": {
+    "n": 44,
+    "ex": 86.36
+   },
+   "official_ex": 84.0
+  },
+  {
+   "stage": "final",
+   "label": "+ cascade: disagreements go to a larger model",
+   "n": 50,
+   "ex": 88.0,
+   "simple": {
+    "n": 1,
+    "ex": 100.0
+   },
+   "moderate": {
+    "n": 5,
+    "ex": 100.0
+   },
+   "challenging": {
+    "n": 44,
+    "ex": 86.36
+   },
+   "official_ex": 86.0,
+   "official_soft_f1": 84.57
+  }
+ ],
+ "calls": {
+  "total": 109,
+  "per_question": 2.18,
+  "by_model": {
+   "claude-sonnet-5-5": 103,
+   "claude-opus-5-5": 6
+  },
+  "by_stage": {
+   "A": 50,
+   "B": 50,
+   "B_repair": 2,
+   "arbiter_opus": 6,
+   "A_repair": 1
+  },
+  "llm_seconds_sum": 1162,
+  "llm_seconds_per_question": 23.2
+ },
+ "vote": {
+  "agree_share": 88.0,
+  "ex_when_agree": 86.4,
+  "ex_when_disagree_final": 100.0,
+  "ex_when_disagree_B_final": 83.3,
+  "escalated_share": {
+   "opus": 12.0
+  },
+  "oracle_A_or_B": 90.0
+ },
+ "by_database_final": {
+  "california_schools": {
+   "n": 5,
+   "ex": 100.0
+  },
+  "card_games": {
+   "n": 7,
+   "ex": 100.0
+  },
+  "codebase_community": {
+   "n": 3,
+   "ex": 66.7
+  },
+  "debit_card_specializing": {
+   "n": 1,
+   "ex": 100.0
+  },
+  "european_football_2": {
+   "n": 3,
+   "ex": 100.0
+  },
+  "financial": {
+   "n": 5,
+   "ex": 80.0
+  },
+  "formula_1": {
+   "n": 6,
+   "ex": 66.7
+  },
+  "student_club": {
+   "n": 4,
+   "ex": 75.0
+  },
+  "superhero": {
+   "n": 5,
+   "ex": 100.0
+  },
+  "thrombosis_prediction": {
+   "n": 8,
+   "ex": 87.5
+  },
+  "toxicology": {
+   "n": 3,
+   "ex": 100.0
+  }
+ },
+ "bootstrap_95ci": {
+  "A": [
+   66.0,
+   88.0
+  ],
+  "B": [
+   74.0,
+   94.0
+  ],
+  "B_final": [
+   78.0,
+   96.0
+  ],
+  "vote": [
+   78.0,
+   96.0
+  ],
+  "final": [
+   78.0,
+   96.0
+  ],
+  "gain_final_minus_A": [
+   0.0,
+   20.0
+  ]
+ },
+ "latency": {
+  "attempts_logged": {
+   "ok": 112
+  },
+  "per_model": {
+   "claude-sonnet-5-5": {
+    "calls": 1,
+    "median_s": 4.7,
+    "mean_s": 4.7
+   }
+  },
+  "note": "latency = claude -p process time, measured on calls logged after slot waiting was separated (earlier ledger entries mixed in the wait for a free slot and are left out)"
+ },
+ "failed_calls_in_final_records": 0,
+ "sessions": [
+  {
+   "ids": "pilot",
+   "stages": [
+    "A",
+    "B",
+    "repair",
+    "cascade"
+   ],
+   "questions": 50,
+   "new_calls": 109,
+   "wall_seconds": 773,
+   "start": "2026-12-12T18:45:48"
+  }
+ ]
+}
